@@ -50,3 +50,7 @@ Il server ascolta solo su `127.0.0.1`. Il database locale e i file Excel/CSV son
 - `db/database.js`: schema SQLite e migrazioni.
 - `public/`: dashboard, stili, JavaScript e risorse PWA.
 - `tests/`: test end-to-end delle API, dell’importazione e dello storico.
+
+## Licenza
+
+Il progetto è distribuito con licenza MIT. Consulta il file [LICENSE](./LICENSE).
