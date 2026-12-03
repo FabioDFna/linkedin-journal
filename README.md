@@ -24,7 +24,7 @@ npm ci
 npm start
 ```
 
-Apri <http://127.0.0.1:3000/> nel browser. Su Windows puoi anche avviare `Avvia LinkedIn Journal.bat`.
+Apri <http://127.0.0.1:3000/> nel browser. Su Windows puoi anche avviare `Avvia LinkedIn Journal.bat`: installa le dipendenze se mancano, sceglie una porta libera e apre la nuova istanza. Il database viene creato vuoto nella cartella estratta.
 
 Per lo sviluppo è disponibile `npm run dev`. I test si eseguono con:
 
@@ -38,7 +38,7 @@ Nella dashboard seleziona **Importa Excel** e scegli un file `.xlsx` esportato d
 
 ## Dati e privacy
 
-Il database SQLite viene creato automaticamente in `db/linkedin-tracker.sqlite`. Per usare un percorso diverso, imposta la variabile d’ambiente `LINKEDIN_DB_PATH` prima di avviare il server.
+Il database SQLite viene creato automaticamente in `db/linkedin-tracker.sqlite` nella cartella dell’app. Per usare un percorso diverso, imposta la variabile d’ambiente `LINKEDIN_DB_PATH` prima di avviare il server.
 
 Il server ascolta solo su `127.0.0.1`. Il database locale e i file Excel/CSV sono esclusi da Git tramite `.gitignore`: non includerli nei commit o nei repository pubblici. I grafici usano Chart.js da CDN e richiedono una connessione a Internet per caricare la libreria.
 
@@ -51,6 +51,6 @@ Il server ascolta solo su `127.0.0.1`. Il database locale e i file Excel/CSV son
 - `public/`: dashboard, stili, JavaScript e risorse PWA.
 - `tests/`: test end-to-end delle API, dell’importazione e dello storico.
 
-## Licenza
+## Autore e licenza
 
-Il progetto è distribuito con licenza MIT. Consulta il file [LICENSE](./LICENSE).
+Copyright (c) 2026 Fabio Di Fusco. Il progetto è distribuito con licenza MIT; consulta il file [LICENSE](./LICENSE).
