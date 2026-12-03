@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#263d32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="LinkedIn Journal">
+    <title>LinkedIn Journal · Dashboard</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icons/app-icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="stylesheet" href="/styles.css?v=6">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/app.js?v=7" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="LinkedIn Journal, dashboard">
+          <span class="brand-mark" aria-hidden="true">in</span>
+          <span>LinkedIn <strong>Journal</strong></span>
+        </a>
+        <div class="topbar-actions">
+          <button id="install-app-button" class="button button-install" type="button">Installa app</button>
+          <div class="local-status"><span class="status-dot"></span> I tuoi dati restano sul dispositivo</div>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div>
+            <p class="eyebrow">IL TUO SPAZIO DI ANALISI</p>
+            <h1>Misura la crescita,<br><span>un post alla volta.</span></h1>
+            <p class="intro-copy">Tieni traccia delle performance dei tuoi contenuti LinkedIn e scopri cosa funziona nel tempo.</p>
+          </div>
+          <div class="intro-decoration" aria-hidden="true">
+            <span class="orbit orbit-one"></span>
+            <span class="orbit orbit-two"></span>
+            <span class="orbit orbit-three"></span>
+            <span class="decoration-core">↗</span>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Riepilogo">
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon icon-lilac">▤</span><span class="stat-caption">CONTENUTI</span></div>
+            <strong id="stat-posts" class="stat-value">—</strong>
+            <span class="stat-label">Post tracciati</span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon icon-mint">◉</span><span class="stat-caption">ULTIMO SNAPSHOT</span></div>
+            <strong id="stat-impressions" class="stat-value">—</strong>
+            <span class="stat-label">Impression totali</span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon icon-peach">↗</span><span class="stat-caption">INTERAZIONI / IMPRESSION</span></div>
+            <strong id="stat-engagement" class="stat-value">—</strong>
+            <span class="stat-label">Engagement rate medio</span>
+          </article>
+        </section>
+
+        <section class="account-analytics" aria-label="Analisi aggregate dell’account">
+          <div class="account-section-heading">
+            <div>
+              <p class="eyebrow">IL QUADRO COMPLETO</p>
+              <h2>Panoramica dell’account</h2>
+            </div>
+            <span id="account-period" class="period-pill">Importa un report LinkedIn</span>
+          </div>
+          <div class="account-summary-grid">
+            <article class="account-kpi">
+              <span class="account-kpi-label">Impressioni nel periodo</span>
+              <strong id="account-impressions">—</strong>
+            </article>
+            <article class="account-kpi">
+              <span class="account-kpi-label">Utenti raggiunti</span>
+              <strong id="account-reach">—</strong>
+            </article>
+            <article class="account-kpi">
+              <span class="account-kpi-label">Interazioni nel periodo</span>
+              <strong id="account-interactions">—</strong>
+            </article>
+            <article class="account-kpi">
+              <span class="account-kpi-label">Follower totali</span>
+              <strong id="account-followers">—</strong>
+            </article>
+          </div>
+          <div class="analytics-grid">
+            <article class="panel account-chart-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">GIORNO PER GIORNO</p>
+                  <h3>Attività dell’account</h3>
+                </div>
+                <div class="account-period-switch" role="group" aria-label="Intervallo dei risultati">
+                  <button class="period-option" type="button" data-account-period="week"
+                    aria-label="Ultimi 7 giorni" title="Ultimi 7 giorni"
+                    aria-pressed="true">Settimana</button>
+                  <button class="period-option" type="button" data-account-period="month"
+                    aria-label="Ultimi 30 giorni" title="Ultimi 30 giorni"
+                    aria-pressed="false">Mese</button>
+                  <button class="period-option" type="button" data-account-period="year"
+                    aria-label="Ultimi 365 giorni" title="Ultimi 365 giorni"
+                    aria-pressed="false">Anno</button>
+                </div>
+              </div>
+              <div id="account-chart-legend" class="chart-legend" aria-hidden="true">
+                <span><i class="legend-dot legend-account-impressions"></i> Impressioni</span>
+                <span><i class="legend-dot legend-account-interactions"></i> Interazioni</span>
+                <span><i class="legend-dot legend-account-followers"></i> Nuovi follower</span>
+              </div>
+              <div class="account-chart-wrap">
+                <canvas id="account-metrics-chart" aria-label="Andamento giornaliero di impressioni, interazioni e follower"></canvas>
+                <p id="account-chart-empty" class="empty-chart">Importa il report LinkedIn per visualizzare l’attività giornaliera.</p>
+              </div>
+            </article>
+            <article class="panel demographics-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">PUBBLICO E CONTENUTI</p>
+                  <h3>Chi ti segue e interagisce</h3>
+                </div>
+                <span id="demographic-date" class="demographic-date"></span>
+              </div>
+              <div class="demographic-controls">
+                <label class="demographic-control">
+                  <span>Analisi</span>
+                  <select id="demographic-source">
+                    <option value="audience">Follower</option>
+                    <option value="content">Contenuti</option>
+                  </select>
+                </label>
+                <label class="demographic-control">
+                  <span>Categoria</span>
+                  <select id="demographic-category"></select>
+                </label>
+              </div>
+              <div id="demographics-list" class="demographics-list"></div>
+              <p id="demographics-empty" class="demographics-empty">Importa il report LinkedIn per vedere la composizione del pubblico.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="panel-heading chart-heading">
+            <div>
+              <p class="eyebrow">ANALISI DEI TUOI POST</p>
+              <h2>La crescita dei tuoi post</h2>
+            </div>
+            <label class="chart-select-wrap">
+              <span class="visually-hidden">Seleziona un post o la vista dei totali</span>
+              <select id="chart-post" aria-label="Seleziona un post o la vista dei totali">
+                <option value="">Nessun post disponibile</option>
+              </select>
+            </label>
+          </div>
+          <div id="chart-legend" class="chart-legend" aria-hidden="true">
+            <span><i class="legend-dot legend-impressions"></i> Impression</span>
+            <span><i class="legend-dot legend-reactions"></i> Reazioni</span>
+            <span><i class="legend-dot legend-comments"></i> Commenti</span>
+            <span><i class="legend-dot legend-engagements"></i> Coinvolgimenti</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="metrics-chart" aria-label="Grafico storico delle metriche del post selezionato"></canvas>
+            <div id="chart-totals" class="chart-totals" hidden>
+              <p class="chart-totals-caption">Valori dell’ultimo snapshot disponibile per ogni post.</p>
+              <div class="chart-totals-scroll">
+                <table class="chart-totals-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Post</th>
+                      <th scope="col">Snapshot</th>
+                      <th scope="col">Impression</th>
+                      <th scope="col">Reazioni</th>
+                      <th scope="col">Commenti</th>
+                      <th scope="col">Coinvolgimenti</th>
+                      <th scope="col">Altri dati</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chart-totals-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <p id="chart-empty" class="empty-chart">Importa un report LinkedIn per visualizzare i post e i loro snapshot.</p>
+          </div>
+        </section>
+
+        <section class="panel table-panel">
+          <div class="panel-heading table-heading">
+            <div>
+              <p class="eyebrow">PANORAMICA</p>
+              <h2>I tuoi post</h2>
+            </div>
+            <div class="table-toolbar">
+              <input id="linkedin-xlsx-file" type="file" accept=".xlsx" hidden>
+              <button id="import-xlsx-button" class="button button-light" type="button">Importa Excel <span aria-hidden="true">↑</span></button>
+              <span id="post-count-label" class="count-pill">0 post</span>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Contenuto</th>
+                  <th scope="col">Pubblicato</th>
+                  <th scope="col">Ultimo snapshot</th>
+                  <th scope="col">Impression</th>
+                  <th scope="col">Reazioni</th>
+                  <th scope="col">Commenti</th>
+                  <th scope="col">Coinvolgimenti</th>
+                  <th scope="col">Altri dati</th>
+                  <th scope="col">Azioni</th>
+                </tr>
+              </thead>
+              <tbody id="posts-table-body"></tbody>
+            </table>
+            <div id="posts-empty" class="empty-table">
+              <span class="empty-icon" aria-hidden="true">✳</span>
+              <strong>Importa il tuo report LinkedIn</strong>
+              <span>I post e le metriche verranno aggiunti dal file Excel.</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>LinkedIn Journal</span>
+        <span>Un piccolo passo, ogni giorno.</span>
+      </footer>
+    </div>
+    <dialog id="edit-metrics-dialog" class="modal-dialog">
+      <form id="edit-metrics-form" class="modal-form">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">AGGIORNAMENTO GIORNALIERO</p>
+            <h2>Metriche del post</h2>
+            <p id="metrics-dialog-post" class="dialog-subtitle"></p>
+          </div>
+          <button class="icon-button" id="close-edit-metrics" type="button" aria-label="Chiudi">×</button>
+        </div>
+        <input type="hidden" name="post_id">
+        <label class="field">
+          <span>Data dello snapshot <em>*</em></span>
+          <input type="date" name="recorded_date" required>
+        </label>
+        <div class="field-row metric-inputs">
+          <label class="field">
+            <span>Impression</span>
+            <input type="number" name="impressions" min="0" step="1" required>
+          </label>
+          <label class="field">
+            <span>Reazioni</span>
+            <input type="number" name="reactions" min="0" step="1" required>
+          </label>
+          <label class="field">
+            <span>Commenti</span>
+            <input type="number" name="comments" min="0" step="1" required>
+          </label>
+          <label class="field">
+            <span>Coinvolgimenti totali <small>(opzionale)</small></span>
+            <input type="number" name="engagements" min="0" step="1">
+          </label>
+        </div>
+        <p class="form-hint">I valori partono dall’ultimo snapshot: aggiornali con i totali mostrati oggi. Se riusi la stessa data, viene aggiornato solo quello snapshot.</p>
+        <div class="dialog-actions">
+          <button class="button button-light" id="cancel-edit-metrics" type="button">Annulla</button>
+          <button class="button button-green" type="submit">Salva metriche</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

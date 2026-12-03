@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+db/*.sqlite
+db/*.sqlite-*
+*.db
+*.db-*
+
+*.xlsx
+*.xls
+*.csv
+
+npm-debug.log*
+Thumbs.db
+.DS_Store

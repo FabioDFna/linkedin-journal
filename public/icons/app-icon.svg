@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#263d32"/>
+  <circle cx="256" cy="256" r="184" fill="#2f7858"/>
+  <text x="256" y="306" fill="#fff" font-family="Segoe UI, Arial, sans-serif" font-size="168" font-weight="700" letter-spacing="-10" text-anchor="middle">LJ</text>
+  <path d="M160 372h192M176 352l54-46 43 23 67-70" fill="none" stroke="#bce4c7" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+</svg>
