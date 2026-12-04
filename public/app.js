@@ -31,6 +31,7 @@ const editMetricsForm = document.querySelector('#edit-metrics-form');
 const importFileButton = document.querySelector('#import-xlsx-button');
 const importFileInput = document.querySelector('#linkedin-xlsx-file');
 const installAppButton = document.querySelector('#install-app-button');
+const isDesktopApp = Boolean(window.linkedinJournalDesktop);
 
 function localDateValue() {
   const date = new Date();
@@ -62,7 +63,9 @@ function dateDaysBefore(value, days) {
 }
 
 async function requestJson(url, options) {
-  const response = await fetch(url, options);
+  const response = isDesktopApp
+    ? await window.linkedinJournalDesktop.requestJson(url, options)
+    : await fetch(url, options);
   let body;
   try {
     body = await response.json();
@@ -781,7 +784,7 @@ importFileInput.addEventListener('change', async () => {
 
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
   window.navigator.standalone === true;
-if (isStandalone) {
+if (isStandalone || isDesktopApp) {
   installAppButton.hidden = true;
 }
 
@@ -790,31 +793,33 @@ window.addEventListener('beforeinstallprompt', (event) => {
   state.installPrompt = event;
 });
 
-installAppButton.addEventListener('click', async () => {
-  if (!state.installPrompt) {
-    const instructions = /iPhone|iPad|iPod/.test(window.navigator.userAgent)
-      ? 'Su iPhone o iPad, usa Condividi e scegli “Aggiungi alla schermata Home”.'
-      : 'Apri il menu del browser e scegli “Installa LinkedIn Journal” o “Aggiungi app”.';
-    showToast(instructions);
-    return;
-  }
-
-  const prompt = state.installPrompt;
-  state.installPrompt = null;
-  try {
-    await prompt.prompt();
-    const choice = await prompt.userChoice;
-    if (choice.outcome === 'accepted') {
-      installAppButton.hidden = true;
-      showToast('LinkedIn Journal è stata installata.');
-    } else {
-      showToast('Installazione annullata.');
+if (!isDesktopApp) {
+  installAppButton.addEventListener('click', async () => {
+    if (!state.installPrompt) {
+      const instructions = /iPhone|iPad|iPod/.test(window.navigator.userAgent)
+        ? 'Su iPhone o iPad, usa Condividi e scegli “Aggiungi alla schermata Home”.'
+        : 'Apri il menu del browser e scegli “Installa LinkedIn Journal” o “Aggiungi app”.';
+      showToast(instructions);
+      return;
     }
-  } catch (error) {
-    console.error('Installazione della web app non riuscita:', error);
-    showToast('Il browser non è riuscito ad avviare l’installazione.', true);
-  }
-});
+
+    const prompt = state.installPrompt;
+    state.installPrompt = null;
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        installAppButton.hidden = true;
+        showToast('LinkedIn Journal è stata installata.');
+      } else {
+        showToast('Installazione annullata.');
+      }
+    } catch (error) {
+      console.error('Installazione della web app non riuscita:', error);
+      showToast('Il browser non è riuscito ad avviare l’installazione.', true);
+    }
+  });
+}
 
 window.addEventListener('appinstalled', () => {
   state.installPrompt = null;
@@ -822,7 +827,7 @@ window.addEventListener('appinstalled', () => {
   showToast('LinkedIn Journal è stata installata.');
 });
 
-if ('serviceWorker' in window.navigator && window.isSecureContext) {
+if (!isDesktopApp && 'serviceWorker' in window.navigator && window.isSecureContext) {
   window.navigator.serviceWorker.register('/sw.js').catch((error) => {
     console.error('Registrazione del service worker non riuscita:', error);
   });

@@ -28,14 +28,21 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: message });
 });
 
-const server = app.listen(PORT, '127.0.0.1');
+function startServer(port = PORT) {
+  const server = app.listen(port, '127.0.0.1');
+  server.once('listening', () => {
+    const address = server.address();
+    console.log(`Server avviato su http://127.0.0.1:${address.port}`);
+  });
+  return server;
+}
 
-server.on('listening', () => {
-  const address = server.address();
-  console.log(`Server avviato su http://127.0.0.1:${address.port}`);
-});
+if (require.main === module) {
+  const server = startServer();
+  server.on('error', (error) => {
+    console.error(`Impossibile avviare il server sulla porta ${PORT}: ${error.message}`);
+    process.exitCode = 1;
+  });
+}
 
-server.on('error', (error) => {
-  console.error(`Impossibile avviare il server sulla porta ${PORT}: ${error.message}`);
-  process.exitCode = 1;
-});
+module.exports = { startServer };

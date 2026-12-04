@@ -2,22 +2,68 @@
   "name": "post-linkedin",
   "version": "1.0.0",
   "description": "Dashboard locale per tracciare i post e le metriche LinkedIn",
-  "main": "index.js",
+  "main": "electron-main.js",
   "scripts": {
     "test": "node --test",
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "postinstall": "node scripts/copy-chart.js",
+    "desktop": "electron .",
+    "dist:win": "electron-builder --win nsis"
   },
+  "productName": "LinkedIn Journal",
   "keywords": [],
   "author": "Fabio Di Fusco",
   "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "better-sqlite3": "^13.2.0",
+    "chart.js": "4.6.2",
     "exceljs": "^4.4.0",
     "express": "^5.3.0"
   },
   "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
     "nodemon": "^3.1.14"
+  },
+  "build": {
+    "appId": "it.fabiodifusco.linkedinjournal",
+    "productName": "LinkedIn Journal",
+    "asar": true,
+    "files": [
+      "controllers/**/*",
+      "db/database.js",
+      "electron-main.js",
+      "electron-preload.js",
+      "package.json",
+      "public/**/*",
+      "routes/**/*",
+      "scripts/copy-chart.js",
+      "server.js",
+      "services/**/*",
+      "utils/**/*",
+      "!db/*.sqlite",
+      "!db/*.sqlite-*",
+      "!**/*.xlsx",
+      "!**/*.xls",
+      "!**/*.csv"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
   }
 }

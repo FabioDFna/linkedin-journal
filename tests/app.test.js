@@ -104,6 +104,10 @@ test('post, dashboard and daily metric history work end to end', async (t) => {
     return { response, body };
   }
 
+  const chartResponse = await fetch(`${baseUrl}/vendor/chart.umd.js`);
+  assert.equal(chartResponse.status, 200);
+  assert.match(await chartResponse.text(), /Chart\.js/);
+
   const { body: migratedPosts } = await request('/api/posts');
   assert.equal(migratedPosts.length, 1);
   assert.equal(migratedPosts[0].impressions, 45);
