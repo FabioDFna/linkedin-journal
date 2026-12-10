@@ -1,6 +1,6 @@
 {
   "name": "post-linkedin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Dashboard locale per tracciare i post e le metriche LinkedIn",
   "main": "electron-main.js",
   "scripts": {

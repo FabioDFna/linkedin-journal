@@ -139,7 +139,11 @@ function createMetricCell(value, delta, previousDate) {
       detail.title = 'Non esiste uno snapshot precedente per calcolare il delta.';
     } else {
       detail.textContent = `${delta > 0 ? '+' : ''}${formatNumber(delta)} vs ${formatDate(previousDate)}`;
-      detail.classList.add(delta > 0 ? 'delta-positive' : delta < 0 ? 'delta-negative' : '');
+      if (delta > 0) {
+        detail.classList.add('delta-positive');
+      } else if (delta < 0) {
+        detail.classList.add('delta-negative');
+      }
     }
     cell.append(detail);
   }
