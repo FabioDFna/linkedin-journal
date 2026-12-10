@@ -30,6 +30,7 @@ const editMetricsDialog = document.querySelector('#edit-metrics-dialog');
 const editMetricsForm = document.querySelector('#edit-metrics-form');
 const importFileButton = document.querySelector('#import-xlsx-button');
 const importFileInput = document.querySelector('#linkedin-xlsx-file');
+const clearDataButton = document.querySelector('#clear-data-button');
 const installAppButton = document.querySelector('#install-app-button');
 const isDesktopApp = Boolean(window.linkedinJournalDesktop);
 
@@ -744,6 +745,34 @@ document.querySelectorAll('[data-account-period]').forEach((button) => {
 });
 
 importFileButton.addEventListener('click', () => importFileInput.click());
+
+clearDataButton.addEventListener('click', async () => {
+  const confirmed = window.confirm(
+    'Eliminare tutti i post, le metriche e i dati analitici? Questa azione non può essere annullata.'
+  );
+  if (!confirmed) {
+    return;
+  }
+
+  clearDataButton.disabled = true;
+  let dataCleared = false;
+  try {
+    await requestJson('/api/data', { method: 'DELETE' });
+    dataCleared = true;
+    await loadDashboard();
+    showToast('Tutti i dati sono stati eliminati.');
+  } catch (error) {
+    console.error(error);
+    showToast(
+      dataCleared
+        ? 'Dati eliminati, ma non riesco ad aggiornare la dashboard. Ricarica la pagina.'
+        : error.message,
+      true
+    );
+  } finally {
+    clearDataButton.disabled = false;
+  }
+});
 
 importFileInput.addEventListener('change', async () => {
   const file = importFileInput.files[0];

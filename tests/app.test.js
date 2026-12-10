@@ -392,4 +392,17 @@ test('post, dashboard and daily metric history work end to end', async (t) => {
   assert.equal(preservedHistory[0].impressions, 888);
   assert.equal(preservedHistory[0].reactions, 80);
   assert.equal(preservedHistory[0].comments, 4);
+
+  const { response: clearDataResponse } = await request('/api/data', { method: 'DELETE' });
+  assert.equal(clearDataResponse.status, 204);
+
+  const { body: clearedPosts } = await request('/api/posts');
+  assert.deepEqual(clearedPosts, []);
+  const { body: clearedDashboard } = await request('/api/posts/dashboard');
+  assert.equal(clearedDashboard.total_posts, 0);
+  assert.equal(clearedDashboard.total_impressions, 0);
+  const { body: clearedAnalytics } = await request('/api/analytics');
+  assert.deepEqual(clearedAnalytics.account_snapshots, []);
+  assert.deepEqual(clearedAnalytics.daily_metrics, []);
+  assert.deepEqual(clearedAnalytics.demographics, []);
 });

@@ -10,6 +10,7 @@ app.use('/api/posts', require('./routes/posts'));
 app.use('/api/metrics', require('./routes/metrics'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/import', require('./routes/import'));
+app.use('/api/data', require('./routes/data'));
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Endpoint API non trovato.' });
 });

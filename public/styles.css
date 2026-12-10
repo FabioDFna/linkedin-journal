@@ -1092,6 +1092,16 @@ td {
   background: #f7faf7;
 }
 
+.button-danger {
+  border: 1px solid #f0d7d2;
+  background: #fff3f1;
+  color: #a24338;
+}
+
+.button-danger:hover:not(:disabled) {
+  background: #ffe8e4;
+}
+
 .footer {
   display: flex;
   justify-content: space-between;
