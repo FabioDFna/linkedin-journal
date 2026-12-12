@@ -1890,3 +1890,22 @@ td {
   .page-shell { width: min(100% - 24px, 1180px); }
   .jobs-section-heading { align-items: flex-start; flex-direction: column; }
 }
+
+/* Form in modal: in pagina restano toolbar, riepiloghi e contenuti. */
+.toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.modal-summary { color: #52645a; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.jobs-toolbar-panel { margin-bottom: 16px; }
+.app-modal { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 24px; box-sizing: border-box; }
+.app-modal.modal-wide { width: min(980px, calc(100vw - 24px)); }
+.modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.modal-heading h2 { margin: 4px 0 0; font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+.modal-error { padding: 11px 13px; border: 1px solid #f0c9c2; border-radius: 12px; background: #fff3f1; color: #8f3529; font-size: 13px; line-height: 1.5; }
+.app-modal .ideas-form, .app-modal .jobs-inline-form { display: grid; gap: 13px; }
+.app-modal .jobs-inline-form .field { min-width: 0; }
+.app-modal input, .app-modal select, .app-modal textarea { max-width: 100%; box-sizing: border-box; }
+@media (max-width: 560px) {
+  .app-modal { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); padding: 18px; border-radius: 14px; }
+  .toolbar-actions .button { flex: 1 1 auto; }
+  .dialog-actions { flex-wrap: wrap; }
+  .dialog-actions .button { flex: 1 1 auto; }
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.2 — 2026-12-12
+
+### Interfaccia
+
+- I form lunghi non occupano più la pagina: quiz umore e profilo/voce in Nuovi post si aprono in modal da bottoni, con riepilogo compatto del quiz e generazione bozze accessibile anche dalla toolbar.
+- Nel tab Lavoro si aprono in modal obiettivo settimanale, ricerca annunci, incolla/analizza annuncio, filtri con riepilogo e conteggio attivi, nuovo/modifica annuncio, dettaglio candidatura, CV master, aziende, contatti e offerte.
+- Modal accessibili con titolo, chiusura X/Annulla, Escape, click sullo sfondo, focus iniziale/trap/ritorno al bottone, scroll interno e conferma in caso di modifiche non salvate.
+- Salvataggio riuscito chiude il modal e aggiorna la pagina; gli errori restano visibili nel modal.
+
 ## 1.2.1 — 2026-12-12
 
 ### Correzioni

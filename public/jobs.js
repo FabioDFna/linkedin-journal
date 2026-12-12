@@ -51,6 +51,9 @@ const jobsContacts = document.querySelector('#jobs-contacts');
 const jobsOfferForm = document.querySelector('#jobs-offer-form');
 const jobsOffers = document.querySelector('#jobs-offers');
 const jobsLearning = document.querySelector('#jobs-learning');
+const jobsFiltersSummary = document.querySelector('#jobs-filters-summary');
+const jobsFiltersButton = document.querySelector('#jobs-filters-button');
+const jobsCvMasterSummary = document.querySelector('#jobs-cv-master-summary');
 
 function jobEl(tag, className, text) {
   const element = document.createElement(tag);
@@ -340,7 +343,31 @@ function statusSelect(current, className) {
   return select;
 }
 
+function renderJobsFiltersSummary() {
+  if (!jobsFiltersSummary || !jobsFiltersForm) return;
+  const labels = {
+    text: 'Testo', technology: 'Tecnologia', location: 'Sede', work_mode: 'Modalità',
+    contract: 'Contratto', source: 'Fonte', status: 'Stato', salary_min: 'Salario min.',
+    match_min: 'Punteggio min.', published_from: 'Dal'
+  };
+  const active = [];
+  for (const [name, label] of Object.entries(labels)) {
+    const field = jobsFiltersForm.elements[name];
+    if (!field || !field.value) continue;
+    const value = field.tagName === 'SELECT' && field.selectedOptions[0]
+      ? field.selectedOptions[0].textContent : field.value;
+    active.push(`${label}: ${value}`);
+  }
+  const sort = jobsFiltersForm.elements.sort;
+  const sortLabel = sort && sort.selectedOptions[0] ? sort.selectedOptions[0].textContent : '';
+  jobsFiltersSummary.textContent = active.length
+    ? `${active.length} filtri attivi: ${active.join(' · ')} · Ordine: ${sortLabel}`
+    : `Nessun filtro attivo · Ordine: ${sortLabel}`;
+  if (jobsFiltersButton) jobsFiltersButton.textContent = active.length ? `Filtri (${active.length})` : 'Filtri';
+}
+
 function renderJobListings() {
+  renderJobsFiltersSummary();
   const listings = filteredJobListings();
   jobsListingsCount.textContent = `${listings.length} di ${state.jobs.listings.length} annunci`;
   jobsListingsEmpty.hidden = listings.length > 0;
@@ -418,7 +445,7 @@ function renderJobListings() {
   }));
 }
 
-function fillListingForm(listing) {
+function fillListingForm(listing, trigger) {
   setFormValues(jobsListingForm, {
     id: listing.id || '',
     title: listing.title || '',
@@ -446,7 +473,7 @@ function fillListingForm(listing) {
   jobsListingFormTitle.textContent = listing.id
     ? `Modifica: ${listing.title}`
     : 'Nuovo annuncio manuale';
-  document.querySelector('#jobs-listing-editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.openAppModal('jobs-listing-modal', trigger);
 }
 
 function resetListingForm() {
@@ -460,9 +487,9 @@ function resetListingForm() {
 
 function renderJobDetail() {
   const listing = state.jobs.listings.find((item) => item.id === state.jobsSelectedId);
-  jobsDetailPanel.hidden = !listing;
   if (!listing) {
     jobsDetail.replaceChildren();
+    if (jobsDetailPanel.open) window.closeAppModal(jobsDetailPanel, { force: true });
     return;
   }
   jobsDetailTitle.textContent = `${listing.title}${listing.company_name ? ` · ${listing.company_name}` : ''}`;
@@ -707,6 +734,11 @@ function textToLanguages(text) {
 
 function renderCvMaster() {
   const master = state.jobs.cv_master;
+  if (jobsCvMasterSummary) {
+    jobsCvMasterSummary.textContent =
+      `${master.full_name} · ${master.headline} · ${(master.skills || []).length} competenze · ` +
+      `${(master.experiences || []).length} esperienze`;
+  }
   setFormValues(jobsCvMasterForm, {
     full_name: master.full_name,
     headline: master.headline,
@@ -926,9 +958,10 @@ jobsSettingsForm.addEventListener('submit', async (event) => {
       body: JSON.stringify({ weekly_goal: Number(jobsSettingsForm.elements.weekly_goal.value) })
     });
     await reloadJobs();
+    window.closeAppModal('jobs-settings-modal', { force: true });
     showToast('Obiettivo settimanale salvato.');
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(jobsSettingsForm, error.message)) showToast(error.message, true);
   }
 });
 
@@ -948,10 +981,11 @@ jobsSearchForm.addEventListener('submit', async (event) => {
       `${result.imported} nuovi annunci importati, ${result.duplicates} duplicati ignorati. ` +
       result.sources.map((source) => `${source.name}: ${source.ok ? source.count : 'non disponibile'}`).join(' · ') +
       (result.warning ? ` ${result.warning}` : '');
+    window.closeAppModal('jobs-search-modal', { force: true });
     showToast(result.warning || 'Annunci aggiornati dalle API pubbliche.');
   } catch (error) {
     jobsSearchResult.textContent = error.message;
-    showToast(error.message, true);
+    if (!window.showModalError(jobsSearchForm, error.message)) showToast(error.message, true);
   } finally {
     button.disabled = false;
   }
@@ -966,11 +1000,12 @@ jobsParseForm.addEventListener('submit', async (event) => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload)
     });
+    window.closeAppModal('jobs-parse-modal', { force: true });
     resetListingForm();
     fillListingForm(result.listing);
     showToast(`Bozza annuncio compilata. Competenze rilevate: ${(result.listing.detected_skills || []).join(', ') || 'nessuna'}. Verifica prima di salvare.`);
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(jobsParseForm, error.message)) showToast(error.message, true);
   }
 });
 
@@ -997,13 +1032,14 @@ jobsListingForm.addEventListener('submit', async (event) => {
     state.jobsSelectedId = result.listing.id;
     await reloadJobs();
     resetListingForm();
+    window.closeAppModal('jobs-listing-modal', { force: true });
     showToast(result.message || 'Annuncio salvato.');
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(jobsListingForm, error.message)) showToast(error.message, true);
   }
 });
 
-document.querySelector('#jobs-listing-reset').addEventListener('click', resetListingForm);
+document.querySelector('#jobs-listing-reset').addEventListener('click', () => window.closeAppModal('jobs-listing-modal'));
 
 jobsCvMasterForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -1019,9 +1055,10 @@ jobsCvMasterForm.addEventListener('submit', async (event) => {
       body: JSON.stringify(payload)
     });
     await reloadJobs();
+    window.closeAppModal('jobs-cv-master-modal', { force: true });
     showToast('CV master salvato localmente.');
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(jobsCvMasterForm, error.message)) showToast(error.message, true);
   }
 });
 
@@ -1040,16 +1077,13 @@ jobsCompanyForm.addEventListener('submit', async (event) => {
     jobsCompanyForm.elements.id.value = '';
     document.querySelector('#jobs-company-form-title').textContent = 'Nuova azienda';
     await reloadJobs();
+    window.closeAppModal('jobs-company-modal', { force: true });
     showToast('Scheda azienda salvata.');
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(jobsCompanyForm, error.message)) showToast(error.message, true);
   }
 });
-document.querySelector('#jobs-company-reset').addEventListener('click', () => {
-  jobsCompanyForm.reset();
-  jobsCompanyForm.elements.id.value = '';
-  document.querySelector('#jobs-company-form-title').textContent = 'Nuova azienda';
-});
+document.querySelector('#jobs-company-reset').addEventListener('click', () => window.closeAppModal('jobs-company-modal'));
 
 jobsContactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -1069,16 +1103,13 @@ jobsContactForm.addEventListener('submit', async (event) => {
     jobsContactForm.elements.id.value = '';
     document.querySelector('#jobs-contact-form-title').textContent = 'Nuovo contatto';
     await reloadJobs();
+    window.closeAppModal('jobs-contact-modal', { force: true });
     showToast('Contatto salvato localmente.');
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(jobsContactForm, error.message)) showToast(error.message, true);
   }
 });
-document.querySelector('#jobs-contact-reset').addEventListener('click', () => {
-  jobsContactForm.reset();
-  jobsContactForm.elements.id.value = '';
-  document.querySelector('#jobs-contact-form-title').textContent = 'Nuovo contatto';
-});
+document.querySelector('#jobs-contact-reset').addEventListener('click', () => window.closeAppModal('jobs-contact-modal'));
 
 jobsOfferForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -1108,15 +1139,37 @@ jobsOfferForm.addEventListener('submit', async (event) => {
     });
     jobsOfferForm.reset();
     jobsOfferForm.elements.id.value = '';
+    document.querySelector('#jobs-offer-form-title').textContent = 'Nuova offerta';
     await reloadJobs();
+    window.closeAppModal('jobs-offer-modal', { force: true });
     showToast('Offerta salvata e confronto aggiornato.');
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(jobsOfferForm, error.message)) showToast(error.message, true);
   }
 });
-document.querySelector('#jobs-offer-reset').addEventListener('click', () => {
+document.querySelector('#jobs-offer-reset').addEventListener('click', () => window.closeAppModal('jobs-offer-modal'));
+
+document.querySelector('#jobs-new-listing-button').addEventListener('click', (event) => {
+  resetListingForm();
+  window.openAppModal('jobs-listing-modal', event.currentTarget);
+});
+document.querySelector('#jobs-new-company-button').addEventListener('click', (event) => {
+  jobsCompanyForm.reset();
+  jobsCompanyForm.elements.id.value = '';
+  document.querySelector('#jobs-company-form-title').textContent = 'Nuova azienda';
+  window.openAppModal('jobs-company-modal', event.currentTarget);
+});
+document.querySelector('#jobs-new-contact-button').addEventListener('click', (event) => {
+  jobsContactForm.reset();
+  jobsContactForm.elements.id.value = '';
+  document.querySelector('#jobs-contact-form-title').textContent = 'Nuovo contatto';
+  window.openAppModal('jobs-contact-modal', event.currentTarget);
+});
+document.querySelector('#jobs-new-offer-button').addEventListener('click', (event) => {
   jobsOfferForm.reset();
   jobsOfferForm.elements.id.value = '';
+  document.querySelector('#jobs-offer-form-title').textContent = 'Nuova offerta';
+  window.openAppModal('jobs-offer-modal', event.currentTarget);
 });
 
 document.querySelector('#panel-lavoro').addEventListener('submit', async (event) => {
@@ -1134,7 +1187,7 @@ document.querySelector('#panel-lavoro').addEventListener('submit', async (event)
       await reloadJobs();
       showToast('Stato candidatura registrato con evento datato.');
     } catch (error) {
-      showToast(error.message, true);
+      if (!window.showModalError(form, error.message)) showToast(error.message, true);
     }
   }
   if (form.classList.contains('jobs-cv-version-form')) {
@@ -1157,7 +1210,7 @@ document.querySelector('#panel-lavoro').addEventListener('submit', async (event)
       await reloadJobs();
       showToast('Versione CV salvata.');
     } catch (error) {
-      showToast(error.message, true);
+      if (!window.showModalError(form, error.message)) showToast(error.message, true);
     }
   }
 });
@@ -1175,11 +1228,11 @@ document.querySelector('#panel-lavoro').addEventListener('click', async (event) 
     if (action === 'detail') {
       state.jobsSelectedId = id;
       renderJobDetail();
-      jobsDetailPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.openAppModal(jobsDetailPanel, button);
       return;
     }
     if (action === 'edit' && listing) {
-      fillListingForm(listing);
+      fillListingForm(listing, button);
       return;
     }
     if (action === 'status' && listing) {
@@ -1243,7 +1296,7 @@ document.querySelector('#panel-lavoro').addEventListener('click', async (event) 
       if (company) {
         setFormValues(jobsCompanyForm, company);
         document.querySelector('#jobs-company-form-title').textContent = `Modifica: ${company.name}`;
-        jobsCompanyForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.openAppModal('jobs-company-modal', button);
       }
       return;
     }
@@ -1262,7 +1315,7 @@ document.querySelector('#panel-lavoro').addEventListener('click', async (event) 
           last_contact_at: jobDateInput(contact.last_contact_at)
         });
         document.querySelector('#jobs-contact-form-title').textContent = `Modifica: ${contact.name}`;
-        jobsContactForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.openAppModal('jobs-contact-modal', button);
       }
       return;
     }
@@ -1293,7 +1346,8 @@ document.querySelector('#panel-lavoro').addEventListener('click', async (event) 
           score_work_life: offer.scores.work_life || '',
           score_stability: offer.scores.stability || ''
         });
-        jobsOfferForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.querySelector('#jobs-offer-form-title').textContent = 'Modifica offerta';
+        window.openAppModal('jobs-offer-modal', button);
       }
       return;
     }

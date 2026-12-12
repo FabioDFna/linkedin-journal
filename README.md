@@ -24,7 +24,7 @@ Non usa le API di LinkedIn e non fa scraping. Le metriche vengono lette dai repo
 
 ### Nuovi post
 
-- Tre tab principali in alto, **Statistiche**, **Nuovi post** e **Lavoro**: un solo pannello visibile alla volta, tab attivo evidente, navigazione da tastiera (frecce, Home, Fine) e ultimo tab ricordato nel browser. Al primo avvio si apre Statistiche.
+- Tre tab principali in alto, **Statistiche**, **Nuovi post** e **Lavoro**: un solo pannello visibile alla volta, tab attivo evidente, navigazione da tastiera (frecce, Home, Fine) e ultimo tab ricordato nel browser. Al primo avvio si apre Statistiche. I form lunghi di inserimento/modifica si aprono in modal da bottoni, con riepiloghi compatti in pagina.
 - **Quiz dell’umore** del giorno: intenzione, energia, livello di esposizione, argomento e nota personale opzionale.
 - **Profilo/voce modificabile**, preimpostato per Fabio Di Fusco: Full-Stack Web Developer; PHP, JavaScript/Node.js, Python, SQL, agentic coding e testing assistiti da AI, percorso in cyber security; post originali e personali, niente cliché copia-incolla.
 - **Snapshot datato del feed** salvato nel database locale con data/ora del controllo, sintesi, temi, hook e stili. Viene importato via API JSON, per esempio da Muse dopo un controllo del feed nel browser in sola lettura e con il login dell’utente. Non è tempo reale e l’interfaccia lo etichetta come snapshot.
@@ -101,7 +101,7 @@ Nel tab **Statistiche** seleziona **Importa Excel** e scegli un file `.xlsx` esp
 
 ## Nuovi post: flusso di lavoro
 
-1. Apri il tab **Nuovi post** e fai il quiz dell’umore.
+1. Apri il tab **Nuovi post**, premi **Apri quiz umore** e compila il quiz nel modal; in pagina restano riepilogo, generazione bozze, contesto e bozze.
 2. Se vuoi, premi **Aggiorna trend** per recuperare trend recenti da Hacker News e DEV Community.
 3. Premi **Genera 3 bozze**. Le tre bozze visibili precedenti vengono sostituite.
 4. Rifinisci titolo, testo, hashtag e testo alternativo del media. Usa **Cambia immagine/GIF** se il media proposto non ti convince.
@@ -110,7 +110,7 @@ Nel tab **Statistiche** seleziona **Importa Excel** e scegli un file `.xlsx` esp
 
 ## Lavoro: flusso di lavoro
 
-1. Apri il tab **Lavoro** e cerca annunci con parole chiave, oppure incolla/inserisci manualmente un annuncio trovato altrove.
+1. Apri il tab **Lavoro** e usa i bottoni **Cerca annunci**, **Incolla annuncio**, **Nuovo annuncio** o **Filtri**: i form si aprono in modal, così in pagina restano KPI, annunci, pipeline e statistiche.
 2. Usa filtri e ordinamento in pagina; apri il breakdown del match per capire perché un annuncio è in alto o in basso.
 3. Porta l’annuncio in pipeline, registra canale, prossima azione ed eventi. La candidatura va sempre inviata personalmente sul sito originale.
 4. Controlla il CV master e inserisci localmente i contatti solo se vuoi mostrarli nel PDF.

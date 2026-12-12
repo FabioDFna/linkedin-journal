@@ -10,10 +10,11 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
-    <link rel="stylesheet" href="./styles.css?v=10">
+    <link rel="stylesheet" href="./styles.css?v=11">
     <script src="./vendor/chart.umd.js"></script>
-    <script src="./app.js?v=14" defer></script>
-    <script src="./jobs.js?v=1" defer></script>
+    <script src="./modals.js?v=1" defer></script>
+    <script src="./app.js?v=15" defer></script>
+    <script src="./jobs.js?v=2" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -255,64 +256,16 @@
           </div>
 
           <div class="ideas-grid">
-            <article class="panel ideas-quiz-panel">
-              <div class="panel-heading">
-                <div>
-                  <p class="eyebrow">QUIZ DELL’UMORE</p>
-                  <h3>Che post vuoi scrivere oggi?</h3>
-                </div>
+            <article class="panel ideas-actions-panel">
+              <div class="panel-heading"><div><p class="eyebrow">QUIZ DELL’UMORE</p><h3>Che post vuoi scrivere oggi?</h3></div></div>
+              <p id="ideas-quiz-summary" class="modal-summary">Quiz non ancora compilato.</p>
+              <div class="toolbar-actions">
+                <button class="button button-light" type="button" data-open-modal="ideas-quiz-modal">Apri quiz umore</button>
+                <button id="ideas-generate-toolbar" class="button button-green" type="button">Genera 3 bozze</button>
+                <button class="button button-light" type="button" data-open-modal="ideas-profile-modal">Profilo e voce</button>
               </div>
-              <form id="ideas-quiz-form" class="ideas-form">
-                <label class="field">
-                  <span>Intenzione</span>
-                  <select name="intention" required>
-                    <option value="provocare">Provocare una discussione</option>
-                    <option value="insegnare">Insegnare qualcosa</option>
-                    <option value="far-ridere">Far ridere, con sostanza</option>
-                    <option value="raccontare">Raccontare un’esperienza</option>
-                  </select>
-                </label>
-                <label class="field">
-                  <span>Energia</span>
-                  <select name="energy" required>
-                    <option value="carico">Carico</option>
-                    <option value="riflessivo">Riflessivo</option>
-                    <option value="stanco-lucido">Stanco ma lucido</option>
-                    <option value="incazzato-col-codice">Incazzato col codice</option>
-                  </select>
-                </label>
-                <label class="field">
-                  <span>Quanto vuoi esporti?</span>
-                  <select name="exposure" required>
-                    <option value="prudente">Prudente</option>
-                    <option value="diretto" selected>Diretto</option>
-                    <option value="senza-filtri">Senza filtri</option>
-                  </select>
-                </label>
-                <label class="field">
-                  <span>Argomento vicino a te oggi</span>
-                  <select name="topic" required>
-                    <option value="ai-coding">Agentic coding e testing AI</option>
-                    <option value="php">PHP e codice legacy</option>
-                    <option value="javascript">JavaScript / Node.js</option>
-                    <option value="python">Python e automazione</option>
-                    <option value="sql">SQL e database</option>
-                    <option value="cyber-security">Cyber security</option>
-                    <option value="lavoro-developer">Lavoro da developer</option>
-                    <option value="generale">Sviluppo software in generale</option>
-                  </select>
-                </label>
-                <label class="field ideas-note-field">
-                  <span>Nota personale <small>(opzionale: un esempio reale rende il post tuo)</small></span>
-                  <input type="text" name="note" maxlength="500" placeholder="Es. ieri un test ha smascherato l’agente…">
-                </label>
-                <button id="ideas-generate-button" class="button button-green ideas-generate" type="submit">
-                  Genera 3 bozze
-                </button>
-                <p class="form-hint">Provocatoria, ironica ed educativa/seria. Ogni generazione sostituisce le 3 bozze visibili. Hashtag e immagine/GIF inclusi; provider AI opzionale via variabili d’ambiente.</p>
-              </form>
+              <p class="form-hint">Provocatoria, ironica ed educativa/seria. Ogni generazione sostituisce le 3 bozze visibili.</p>
             </article>
-
             <div class="ideas-side">
               <article class="panel ideas-context-panel">
                 <div class="panel-heading">
@@ -328,20 +281,6 @@
                 </div>
                 <p class="form-hint">Fonti pubbliche senza chiave: Hacker News e DEV Community. Solo parole chiave generiche escono dal PC.</p>
                 <div id="ideas-trends" class="ideas-trends"></div>
-              </article>
-
-              <article class="panel ideas-profile-panel">
-                <details id="ideas-profile-details">
-                  <summary>Profilo e voce</summary>
-                  <form id="ideas-profile-form" class="ideas-form">
-                    <label class="field"><span>Nome</span><input type="text" name="display_name" maxlength="120" required></label>
-                    <label class="field"><span>Ruolo</span><input type="text" name="role" maxlength="160" required></label>
-                    <label class="field"><span>Competenze</span><textarea name="skills" rows="2" maxlength="1000" required></textarea></label>
-                    <label class="field"><span>Voce</span><textarea name="voice" rows="3" maxlength="1500" required></textarea></label>
-                    <label class="field"><span>Da evitare</span><textarea name="avoid" rows="3" maxlength="1500" required></textarea></label>
-                    <button class="button button-light" type="submit">Salva profilo</button>
-                  </form>
-                </details>
               </article>
             </div>
           </div>
@@ -388,11 +327,8 @@
                 <p class="form-hint">Solo promemoria nella dashboard: nessuna notifica esterna e nessun messaggio di follow-up generato.</p>
               </article>
               <article class="panel">
-                <div class="panel-heading"><div><p class="eyebrow">OBIETTIVO SETTIMANALE</p><h3>Candidature mirate</h3></div></div>
-                <form id="jobs-settings-form" class="jobs-inline-form">
-                  <label class="field"><span>Obiettivo</span><input type="number" name="weekly_goal" min="0" max="100" step="1"></label>
-                  <button class="button button-light" type="submit">Salva obiettivo</button>
-                </form>
+                <div class="panel-heading"><div><p class="eyebrow">OBIETTIVO SETTIMANALE</p><h3>Candidature mirate</h3></div><button class="button button-light" type="button" data-open-modal="jobs-settings-modal">Modifica obiettivo</button></div>
+
                 <div id="jobs-goal-progress"></div>
               </article>
             </div>
@@ -416,30 +352,172 @@
               <span id="jobs-listings-count" class="count-pill">0 annunci</span>
             </div>
 
+            <article class="panel jobs-toolbar-panel">
+              <div class="toolbar-actions">
+                <button class="button button-green" type="button" data-open-modal="jobs-search-modal">Cerca annunci</button>
+                <button class="button button-light" type="button" data-open-modal="jobs-parse-modal">Incolla annuncio</button>
+                <button id="jobs-new-listing-button" class="button button-light" type="button">Nuovo annuncio</button>
+                <button id="jobs-filters-button" class="button button-light" type="button" data-open-modal="jobs-filters-modal">Filtri</button>
+              </div>
+              <p id="jobs-filters-summary" class="modal-summary">Nessun filtro attivo.</p>
+              <div id="jobs-search-result" class="jobs-message" role="status"></div>
+            </article>
+
+            <div id="jobs-listings" class="jobs-listings"></div>
+            <p id="jobs-listings-empty" class="ideas-empty" hidden>Nessun annuncio con questi filtri. Cerca nelle API pubbliche, incolla un annuncio oppure inseriscilo manualmente.</p>
+
+            <dialog id="jobs-detail-panel" class="modal-dialog app-modal modal-wide" aria-labelledby="jobs-detail-title" data-confirm-dirty="false">
+              <div class="modal-heading"><div><p class="eyebrow">DETTAGLIO CANDIDATURA</p><h2 id="jobs-detail-title">Annuncio</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi dettaglio">×</button></div>
+              <div id="jobs-detail"></div>
+            </dialog>
+          </section>
+
+          <section id="jobs-pipeline-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">PIPELINE</p><h3>Stato delle candidature</h3></div></div>
+            <div id="jobs-pipeline" class="jobs-pipeline"></div>
+          </section>
+
+          <section id="jobs-cv-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">CV MASTER</p><h3>La base vera, da personalizzare</h3></div><button class="button button-green" type="button" data-open-modal="jobs-cv-master-modal">Modifica CV master</button></div>
+            <article class="panel"><p id="jobs-cv-master-summary" class="modal-summary">CV master in caricamento…</p><p class="form-hint">I contatti restano solo nel database locale e compaiono nel PDF solo se li inserisci.</p></article>
+          </section>
+
+          <section id="jobs-companies-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">AZIENDE E CONTATTI</p><h3>Schede essenziali, dati locali</h3></div></div>
             <div class="jobs-grid-two">
               <article class="panel">
-                <div class="panel-heading"><div><p class="eyebrow">API PUBBLICHE SENZA CHIAVE</p><h3>Cerca annunci</h3></div></div>
-                <form id="jobs-search-form" class="jobs-inline-form">
-                  <label class="field jobs-grow"><span>Parole chiave</span><input type="search" name="query" maxlength="160" value="software developer" placeholder="Es. PHP developer, Node.js, full-stack"></label>
-                  <button class="button button-green" type="submit">Cerca e importa</button>
-                </form>
-                <p class="form-hint">Fonti: Arbeitnow (Europa) e Himalayas (remoto), con attribuzione e link originale. Nessuno scraping LinkedIn/Indeed e nessuna candidatura automatica.</p>
-                <div id="jobs-search-result" class="jobs-message" role="status"></div>
-              </article>
+                <div class="panel-heading"><div><p class="eyebrow">AZIENDE</p><h3>Schede azienda</h3></div><button id="jobs-new-company-button" class="button button-green" type="button">Nuova azienda</button></div>
 
+                <div id="jobs-companies" class="jobs-list"></div>
+              </article>
               <article class="panel">
-                <div class="panel-heading"><div><p class="eyebrow">FALLBACK MANUALE</p><h3>Incolla un annuncio</h3></div></div>
-                <form id="jobs-parse-form" class="ideas-form">
-                  <label class="field"><span>Testo annuncio</span><textarea name="text" rows="5" maxlength="30000" required placeholder="Incolla qui titolo, azienda, sede, contratto, requisiti…"></textarea></label>
-                  <label class="field"><span>URL originale <small>(opzionale)</small></span><input type="url" name="source_url" placeholder="https://…"></label>
-                  <button class="button button-light" type="submit">Analizza e compila il form</button>
-                </form>
+                <div class="panel-heading"><div><p class="eyebrow">CONTATTI</p><h3>Contatti locali</h3></div><button id="jobs-new-contact-button" class="button button-green" type="button">Nuovo contatto</button></div>
+
+                <div id="jobs-contacts" class="jobs-list"></div>
               </article>
             </div>
+          </section>
 
-            <article class="panel jobs-filters-panel">
-              <div class="panel-heading"><div><p class="eyebrow">SELEZIONI IN PAGINA</p><h3>Filtri e ordinamento</h3></div></div>
-              <form id="jobs-filters-form" class="jobs-filters">
+          <section id="jobs-offers-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">CONFRONTO OFFERTE</p><h3>Valuta con criteri espliciti</h3></div><button id="jobs-new-offer-button" class="button button-green" type="button">Nuova offerta</button></div>
+            <article class="panel">
+              <p class="form-hint">Punteggi da 1 a 5. Peso trasparente: RAL 30%, crescita 25%, sede 15%, equilibrio vita-lavoro 15%, stabilità 15%. È un aiuto alla decisione, non una sentenza.</p>
+
+              <div id="jobs-offers" class="jobs-offers"></div>
+            </article>
+          </section>
+
+          <section id="jobs-learning-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">APPRENDIMENTO DAI RIFIUTI</p><h3>Cosa studiare, con prove</h3></div></div>
+            <article class="panel">
+              <p class="form-hint">Aggreghiamo competenze richieste e non presenti nel CV master, dando più peso a rifiutate/nessuna risposta. Frequenza non significa causalità certa.</p>
+              <div id="jobs-learning" class="jobs-learning"></div>
+            </article>
+          </section>
+        </section>
+        </div>
+
+      </main>
+
+      <footer class="footer">
+        <span>LinkedIn Journal</span>
+        <span>Un piccolo passo, ogni giorno.</span>
+      </footer>
+    </div>
+    <dialog id="ideas-quiz-modal" class="modal-dialog app-modal" aria-labelledby="ideas-quiz-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">NUOVI POST</p><h2 id="ideas-quiz-modal-title">Quiz dell’umore</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <form id="ideas-quiz-form" class="ideas-form">
+<p class="modal-error" role="alert" hidden></p>
+                <label class="field">
+                  <span>Intenzione</span>
+                  <select name="intention" required>
+                    <option value="provocare">Provocare una discussione</option>
+                    <option value="insegnare">Insegnare qualcosa</option>
+                    <option value="far-ridere">Far ridere, con sostanza</option>
+                    <option value="raccontare">Raccontare un’esperienza</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Energia</span>
+                  <select name="energy" required>
+                    <option value="carico">Carico</option>
+                    <option value="riflessivo">Riflessivo</option>
+                    <option value="stanco-lucido">Stanco ma lucido</option>
+                    <option value="incazzato-col-codice">Incazzato col codice</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Quanto vuoi esporti?</span>
+                  <select name="exposure" required>
+                    <option value="prudente">Prudente</option>
+                    <option value="diretto" selected>Diretto</option>
+                    <option value="senza-filtri">Senza filtri</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Argomento vicino a te oggi</span>
+                  <select name="topic" required>
+                    <option value="ai-coding">Agentic coding e testing AI</option>
+                    <option value="php">PHP e codice legacy</option>
+                    <option value="javascript">JavaScript / Node.js</option>
+                    <option value="python">Python e automazione</option>
+                    <option value="sql">SQL e database</option>
+                    <option value="cyber-security">Cyber security</option>
+                    <option value="lavoro-developer">Lavoro da developer</option>
+                    <option value="generale">Sviluppo software in generale</option>
+                  </select>
+                </label>
+                <label class="field ideas-note-field">
+                  <span>Nota personale <small>(opzionale: un esempio reale rende il post tuo)</small></span>
+                  <input type="text" name="note" maxlength="500" placeholder="Es. ieri un test ha smascherato l’agente…">
+                </label>
+                <div class="dialog-actions"><button class="button button-light" type="button" data-close-modal>Annulla</button><button id="ideas-generate-button" class="button button-green ideas-generate" type="submit">
+                  Genera 3 bozze
+                </button></div>
+                <p class="form-hint">Provocatoria, ironica ed educativa/seria. Ogni generazione sostituisce le 3 bozze visibili. Hashtag e immagine/GIF inclusi; provider AI opzionale via variabili d’ambiente.</p>
+              </form>
+    </dialog>
+<dialog id="ideas-profile-modal" class="modal-dialog app-modal" aria-labelledby="ideas-profile-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">NUOVI POST</p><h2 id="ideas-profile-modal-title">Profilo e voce</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <form id="ideas-profile-form" class="ideas-form">
+<p class="modal-error" role="alert" hidden></p>
+                    <label class="field"><span>Nome</span><input type="text" name="display_name" maxlength="120" required></label>
+                    <label class="field"><span>Ruolo</span><input type="text" name="role" maxlength="160" required></label>
+                    <label class="field"><span>Competenze</span><textarea name="skills" rows="2" maxlength="1000" required></textarea></label>
+                    <label class="field"><span>Voce</span><textarea name="voice" rows="3" maxlength="1500" required></textarea></label>
+                    <label class="field"><span>Da evitare</span><textarea name="avoid" rows="3" maxlength="1500" required></textarea></label>
+                    <div class="dialog-actions"><button class="button button-light" type="button" data-close-modal>Annulla</button><button class="button button-green" type="submit">Salva profilo</button></div>
+                  </form>
+    </dialog>
+<dialog id="jobs-settings-modal" class="modal-dialog app-modal" aria-labelledby="jobs-settings-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">LAVORO</p><h2 id="jobs-settings-modal-title">Obiettivo settimanale</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <form id="jobs-settings-form" class="jobs-inline-form">
+<p class="modal-error" role="alert" hidden></p>
+                  <label class="field"><span>Obiettivo</span><input type="number" name="weekly_goal" min="0" max="100" step="1"></label>
+                  <button class="button button-light" type="button" data-close-modal>Annulla</button><button class="button button-light" type="submit">Salva obiettivo</button>
+                </form>
+    </dialog>
+<dialog id="jobs-search-modal" class="modal-dialog app-modal" aria-labelledby="jobs-search-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">API PUBBLICHE SENZA CHIAVE</p><h2 id="jobs-search-modal-title">Cerca annunci</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <form id="jobs-search-form" class="jobs-inline-form">
+<p class="modal-error" role="alert" hidden></p>
+                  <label class="field jobs-grow"><span>Parole chiave</span><input type="search" name="query" maxlength="160" value="software developer" placeholder="Es. PHP developer, Node.js, full-stack"></label>
+                  <button class="button button-light" type="button" data-close-modal>Annulla</button><button class="button button-green" type="submit">Cerca e importa</button>
+                </form><p class="form-hint">Fonti: Arbeitnow (Europa) e Himalayas (remoto), con attribuzione e link originale. Nessuno scraping LinkedIn/Indeed e nessuna candidatura automatica.</p>
+    </dialog>
+<dialog id="jobs-parse-modal" class="modal-dialog app-modal" aria-labelledby="jobs-parse-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">FALLBACK MANUALE</p><h2 id="jobs-parse-modal-title">Incolla un annuncio</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <form id="jobs-parse-form" class="ideas-form">
+<p class="modal-error" role="alert" hidden></p>
+                  <label class="field"><span>Testo annuncio</span><textarea name="text" rows="5" maxlength="30000" required placeholder="Incolla qui titolo, azienda, sede, contratto, requisiti…"></textarea></label>
+                  <label class="field"><span>URL originale <small>(opzionale)</small></span><input type="url" name="source_url" placeholder="https://…"></label>
+                  <button class="button button-light" type="button" data-close-modal>Annulla</button><button class="button button-light" type="submit">Analizza e compila il form</button>
+                </form>
+    </dialog>
+<dialog id="jobs-filters-modal" class="modal-dialog app-modal modal-wide" aria-labelledby="jobs-filters-modal-title" data-confirm-dirty="false">
+      <div class="modal-heading"><div><p class="eyebrow">SELEZIONI IN PAGINA</p><h2 id="jobs-filters-modal-title">Filtri e ordinamento</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <form id="jobs-filters-form" class="jobs-filters">
+<p class="modal-error" role="alert" hidden></p>
                 <label class="field"><span>Testo / azienda</span><input type="search" name="text" placeholder="Cerca…"></label>
                 <label class="field"><span>Tecnologia / ruolo</span><input type="search" name="technology" placeholder="PHP, Node, full-stack…"></label>
                 <label class="field"><span>Sede</span><input type="search" name="location" placeholder="Napoli, Italia, Europe…"></label>
@@ -451,16 +529,13 @@
                 <label class="field"><span>Punteggio minimo</span><input type="number" name="match_min" min="0" max="100" step="1" placeholder="0"></label>
                 <label class="field"><span>Pubblicato dal</span><input type="date" name="published_from"></label>
                 <label class="field"><span>Ordina per</span><select name="sort"><option value="match">Compatibilità</option><option value="recent">Più recenti</option><option value="salary">Salario</option><option value="deadline">Scadenza</option><option value="company">Azienda</option></select></label>
-                <button class="button button-light" type="reset">Azzera filtri</button>
+                <div class="dialog-actions jobs-span-two"><button class="button button-light" type="reset">Azzera filtri</button><button class="button button-green" type="button" data-close-modal>Applica filtri</button></div>
               </form>
-            </article>
-
-            <div id="jobs-listings" class="jobs-listings"></div>
-            <p id="jobs-listings-empty" class="ideas-empty" hidden>Nessun annuncio con questi filtri. Cerca nelle API pubbliche, incolla un annuncio oppure inseriscilo manualmente.</p>
-
-            <article class="panel" id="jobs-listing-editor">
-              <div class="panel-heading"><div><p class="eyebrow">INSERIMENTO / MODIFICA</p><h3 id="jobs-listing-form-title">Nuovo annuncio manuale</h3></div></div>
-              <form id="jobs-listing-form" class="jobs-form-grid">
+    </dialog>
+<dialog id="jobs-listing-modal" class="modal-dialog app-modal modal-wide" aria-labelledby="jobs-listing-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">INSERIMENTO / MODIFICA</p><h2 id="jobs-listing-modal-title"><span id="jobs-listing-form-title">Nuovo annuncio manuale</span></h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <form id="jobs-listing-form" class="jobs-form-grid">
+<p class="modal-error" role="alert" hidden></p>
                 <input type="hidden" name="id">
                 <label class="field"><span>Titolo *</span><input type="text" name="title" maxlength="240" required></label>
                 <label class="field"><span>Azienda</span><input type="text" name="company_name" maxlength="200"></label>
@@ -485,27 +560,14 @@
                 <label class="field jobs-span-two"><span>Note private</span><textarea name="notes" rows="3" maxlength="5000"></textarea></label>
                 <div class="jobs-form-actions jobs-span-two">
                   <button class="button button-green" type="submit">Salva annuncio</button>
-                  <button class="button button-light" type="button" id="jobs-listing-reset">Nuovo / annulla modifica</button>
+                  <button class="button button-light" type="button" id="jobs-listing-reset">Annulla</button>
                 </div>
               </form>
-            </article>
-
-            <article class="panel" id="jobs-detail-panel" hidden>
-              <div class="panel-heading"><div><p class="eyebrow">DETTAGLIO CANDIDATURA</p><h3 id="jobs-detail-title">Annuncio</h3></div></div>
-              <div id="jobs-detail"></div>
-            </article>
-          </section>
-
-          <section id="jobs-pipeline-section" class="jobs-block">
-            <div class="jobs-section-heading"><div><p class="eyebrow">PIPELINE</p><h3>Stato delle candidature</h3></div></div>
-            <div id="jobs-pipeline" class="jobs-pipeline"></div>
-          </section>
-
-          <section id="jobs-cv-section" class="jobs-block">
-            <div class="jobs-section-heading"><div><p class="eyebrow">CV MASTER</p><h3>La base vera, da personalizzare</h3></div></div>
-            <article class="panel">
-              <p class="form-hint">Contatti inizialmente vuoti: inseriscili solo localmente se vuoi mostrarli nel PDF. Esperienze: una per blocco, formato <code>Titolo | Azienda | Sede | Periodo</code>, poi bullet con <code>-</code>. Istruzione: <code>Titolo | Istituto | Periodo</code>. Lingue: <code>Lingua | Livello</code>.</p>
-              <form id="jobs-cv-master-form" class="jobs-form-grid">
+    </dialog>
+<dialog id="jobs-cv-master-modal" class="modal-dialog app-modal modal-wide" aria-labelledby="jobs-cv-master-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">CV MASTER</p><h2 id="jobs-cv-master-modal-title">CV master</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <p class="form-hint">Contatti inizialmente vuoti: inseriscili solo localmente se vuoi mostrarli nel PDF. Esperienze: una per blocco, formato <code>Titolo | Azienda | Sede | Periodo</code>, poi bullet con <code>-</code>. Istruzione: <code>Titolo | Istituto | Periodo</code>. Lingue: <code>Lingua | Livello</code>.</p><form id="jobs-cv-master-form" class="jobs-form-grid">
+<p class="modal-error" role="alert" hidden></p>
                 <label class="field"><span>Nome completo *</span><input type="text" name="full_name" maxlength="160" required></label>
                 <label class="field"><span>Headline *</span><input type="text" name="headline" maxlength="240" required></label>
                 <label class="field"><span>Email</span><input type="email" name="email" maxlength="254"></label>
@@ -519,17 +581,13 @@
                 <label class="field jobs-span-two"><span>Esperienze</span><textarea name="experiences" rows="10"></textarea></label>
                 <label class="field"><span>Istruzione</span><textarea name="education" rows="4"></textarea></label>
                 <label class="field"><span>Lingue</span><textarea name="languages" rows="4"></textarea></label>
-                <div class="jobs-form-actions jobs-span-two"><button class="button button-green" type="submit">Salva CV master</button></div>
+                <div class="jobs-form-actions jobs-span-two"><button class="button button-light" type="button" data-close-modal>Annulla</button><button class="button button-green" type="submit">Salva CV master</button></div>
               </form>
-            </article>
-          </section>
-
-          <section id="jobs-companies-section" class="jobs-block">
-            <div class="jobs-section-heading"><div><p class="eyebrow">AZIENDE E CONTATTI</p><h3>Schede essenziali, dati locali</h3></div></div>
-            <div class="jobs-grid-two">
-              <article class="panel">
-                <div class="panel-heading"><div><p class="eyebrow">AZIENDA</p><h3 id="jobs-company-form-title">Nuova azienda</h3></div></div>
-                <form id="jobs-company-form" class="ideas-form">
+    </dialog>
+<dialog id="jobs-company-modal" class="modal-dialog app-modal" aria-labelledby="jobs-company-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">AZIENDA</p><h2 id="jobs-company-modal-title"><span id="jobs-company-form-title">Nuova azienda</span></h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <form id="jobs-company-form" class="ideas-form">
+<p class="modal-error" role="alert" hidden></p>
                   <input type="hidden" name="id">
                   <label class="field"><span>Nome *</span><input type="text" name="name" maxlength="200" required></label>
                   <label class="field"><span>Sito</span><input type="url" name="website"></label>
@@ -537,13 +595,13 @@
                   <label class="field"><span>Settore</span><input type="text" name="sector" maxlength="160"></label>
                   <label class="field"><span>Dimensione</span><input type="text" name="size" maxlength="120" placeholder="11-50, 201-500…"></label>
                   <label class="field"><span>Note</span><textarea name="notes" rows="3" maxlength="3000"></textarea></label>
-                  <div class="jobs-form-actions"><button class="button button-green" type="submit">Salva azienda</button><button class="button button-light" type="button" id="jobs-company-reset">Nuova</button></div>
+                  <div class="jobs-form-actions"><button class="button button-green" type="submit">Salva azienda</button><button class="button button-light" type="button" id="jobs-company-reset">Annulla</button></div>
                 </form>
-                <div id="jobs-companies" class="jobs-list"></div>
-              </article>
-              <article class="panel">
-                <div class="panel-heading"><div><p class="eyebrow">CONTATTO</p><h3 id="jobs-contact-form-title">Nuovo contatto</h3></div></div>
-                <form id="jobs-contact-form" class="ideas-form">
+    </dialog>
+<dialog id="jobs-contact-modal" class="modal-dialog app-modal" aria-labelledby="jobs-contact-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">CONTATTO</p><h2 id="jobs-contact-modal-title"><span id="jobs-contact-form-title">Nuovo contatto</span></h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <form id="jobs-contact-form" class="ideas-form">
+<p class="modal-error" role="alert" hidden></p>
                   <input type="hidden" name="id">
                   <label class="field"><span>Nome *</span><input type="text" name="name" maxlength="200" required></label>
                   <label class="field"><span>Ruolo</span><input type="text" name="role" maxlength="200"></label>
@@ -553,18 +611,13 @@
                   <label class="field"><span>LinkedIn URL</span><input type="url" name="linkedin_url"></label>
                   <label class="field"><span>Ultimo contatto</span><input type="date" name="last_contact_at"></label>
                   <label class="field"><span>Note</span><textarea name="notes" rows="3" maxlength="3000"></textarea></label>
-                  <div class="jobs-form-actions"><button class="button button-green" type="submit">Salva contatto</button><button class="button button-light" type="button" id="jobs-contact-reset">Nuovo</button></div>
+                  <div class="jobs-form-actions"><button class="button button-green" type="submit">Salva contatto</button><button class="button button-light" type="button" id="jobs-contact-reset">Annulla</button></div>
                 </form>
-                <div id="jobs-contacts" class="jobs-list"></div>
-              </article>
-            </div>
-          </section>
-
-          <section id="jobs-offers-section" class="jobs-block">
-            <div class="jobs-section-heading"><div><p class="eyebrow">CONFRONTO OFFERTE</p><h3>Valuta con criteri espliciti</h3></div></div>
-            <article class="panel">
-              <p class="form-hint">Punteggi da 1 a 5. Peso trasparente: RAL 30%, crescita 25%, sede 15%, equilibrio vita-lavoro 15%, stabilità 15%. È un aiuto alla decisione, non una sentenza.</p>
-              <form id="jobs-offer-form" class="jobs-form-grid">
+    </dialog>
+<dialog id="jobs-offer-modal" class="modal-dialog app-modal modal-wide" aria-labelledby="jobs-offer-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">CONFRONTO OFFERTE</p><h2 id="jobs-offer-modal-title"><span id="jobs-offer-form-title">Nuova offerta</span></h2></div><button class="icon-button" type="button" data-close-modal aria-label="Chiudi">×</button></div>
+      <p class="form-hint">Punteggi da 1 a 5. Peso trasparente: RAL 30%, crescita 25%, sede 15%, equilibrio vita-lavoro 15%, stabilità 15%.</p><form id="jobs-offer-form" class="jobs-form-grid">
+<p class="modal-error" role="alert" hidden></p>
                 <input type="hidden" name="id">
                 <label class="field"><span>Candidatura *</span><select name="listing_id" required></select></label>
                 <label class="field"><span>RAL</span><input type="number" name="ral" min="0" step="100"></label>
@@ -580,35 +633,15 @@
                 <label class="field"><span>Punteggio vita-lavoro</span><input type="number" name="score_work_life" min="1" max="5" step="1"></label>
                 <label class="field"><span>Punteggio stabilità</span><input type="number" name="score_stability" min="1" max="5" step="1"></label>
                 <label class="field jobs-span-two"><span>Note</span><textarea name="notes" rows="3" maxlength="3000"></textarea></label>
-                <div class="jobs-form-actions jobs-span-two"><button class="button button-green" type="submit">Salva offerta</button><button class="button button-light" type="button" id="jobs-offer-reset">Nuova</button></div>
+                <div class="jobs-form-actions jobs-span-two"><button class="button button-green" type="submit">Salva offerta</button><button class="button button-light" type="button" id="jobs-offer-reset">Annulla</button></div>
               </form>
-              <div id="jobs-offers" class="jobs-offers"></div>
-            </article>
-          </section>
-
-          <section id="jobs-learning-section" class="jobs-block">
-            <div class="jobs-section-heading"><div><p class="eyebrow">APPRENDIMENTO DAI RIFIUTI</p><h3>Cosa studiare, con prove</h3></div></div>
-            <article class="panel">
-              <p class="form-hint">Aggreghiamo competenze richieste e non presenti nel CV master, dando più peso a rifiutate/nessuna risposta. Frequenza non significa causalità certa.</p>
-              <div id="jobs-learning" class="jobs-learning"></div>
-            </article>
-          </section>
-        </section>
-        </div>
-
-      </main>
-
-      <footer class="footer">
-        <span>LinkedIn Journal</span>
-        <span>Un piccolo passo, ogni giorno.</span>
-      </footer>
-    </div>
-    <dialog id="edit-metrics-dialog" class="modal-dialog">
+    </dialog>
+    <dialog id="edit-metrics-dialog" class="modal-dialog app-modal" aria-labelledby="edit-metrics-title">
       <form id="edit-metrics-form" class="modal-form">
         <div class="panel-heading">
           <div>
             <p class="eyebrow">AGGIORNAMENTO GIORNALIERO</p>
-            <h2>Metriche del post</h2>
+            <h2 id="edit-metrics-title">Metriche del post</h2>
             <p id="metrics-dialog-post" class="dialog-subtitle"></p>
           </div>
           <button class="icon-button" id="close-edit-metrics" type="button" aria-label="Chiudi">×</button>

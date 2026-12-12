@@ -45,6 +45,8 @@ const ideasDrafts = document.querySelector('#ideas-drafts');
 const ideasDraftsEmpty = document.querySelector('#ideas-drafts-empty');
 const ideasDraftsCount = document.querySelector('#ideas-drafts-count');
 const ideasRefreshTrendsButton = document.querySelector('#ideas-refresh-trends');
+const ideasQuizSummary = document.querySelector('#ideas-quiz-summary');
+const ideasGenerateToolbarButton = document.querySelector('#ideas-generate-toolbar');
 const mainTabButtons = [...document.querySelectorAll('[data-main-tab]')];
 const mainTabPanels = [...document.querySelectorAll('[data-main-panel]')];
 const isDesktopApp = Boolean(window.linkedinJournalDesktop);
@@ -845,9 +847,20 @@ function renderIdeasDrafts() {
     (archived ? ` · ${archived} in archivio` : '');
 }
 
+function renderIdeasQuizSummary() {
+  if (!ideasQuizSummary) return;
+  const labels = ['intention', 'energy', 'exposure', 'topic'].map((name) => {
+    const select = ideasQuizForm.elements[name];
+    return select && select.selectedOptions[0] ? select.selectedOptions[0].textContent : '';
+  }).filter(Boolean);
+  const note = ideasQuizForm.elements.note.value.trim();
+  ideasQuizSummary.textContent = labels.join(' · ') + (note ? ` · Nota: ${note}` : '');
+}
+
 function renderIdeas() {
   renderIdeasContext();
   fillIdeasProfile();
+  renderIdeasQuizSummary();
   renderIdeasDrafts();
 }
 
@@ -856,11 +869,18 @@ async function reloadIdeas() {
   renderIdeas();
 }
 
+ideasQuizForm.addEventListener('input', renderIdeasQuizSummary);
+ideasQuizForm.addEventListener('change', renderIdeasQuizSummary);
+if (ideasGenerateToolbarButton) {
+  ideasGenerateToolbarButton.addEventListener('click', () => ideasQuizForm.requestSubmit());
+}
+
 ideasQuizForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = document.querySelector('#ideas-generate-button');
   const mood = Object.fromEntries(new FormData(ideasQuizForm).entries());
   button.disabled = true;
+  if (ideasGenerateToolbarButton) ideasGenerateToolbarButton.disabled = true;
   try {
     const result = await requestJson('/api/ideas/generate', {
       method: 'POST',
@@ -871,12 +891,14 @@ ideasQuizForm.addEventListener('submit', async (event) => {
     const replaced = result.replaced
       ? ` Sostituite le precedenti (${result.replaced.deleted_previous} eliminate, ${result.replaced.archived_previous} archiviate).`
       : '';
+    window.closeAppModal('ideas-quiz-modal', { force: true });
     showToast(result.warning || `Tre bozze generate con hashtag e media.${replaced}`);
     ideasDrafts.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(ideasQuizForm, error.message)) showToast(error.message, true);
   } finally {
     button.disabled = false;
+    if (ideasGenerateToolbarButton) ideasGenerateToolbarButton.disabled = false;
   }
 });
 
@@ -906,9 +928,10 @@ ideasProfileForm.addEventListener('submit', async (event) => {
       body: JSON.stringify(payload)
     });
     await reloadIdeas();
+    window.closeAppModal('ideas-profile-modal', { force: true });
     showToast('Profilo e voce salvati.');
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(ideasProfileForm, error.message)) showToast(error.message, true);
   }
 });
 
@@ -1144,7 +1167,7 @@ function openMetricsEditor(post) {
   editMetricsForm.elements.comments.value = post.comments ?? 0;
   editMetricsForm.elements.engagements.value = post.engagements ?? '';
   document.querySelector('#metrics-dialog-post').textContent = post.title_or_excerpt;
-  editMetricsDialog.showModal();
+  window.openAppModal(editMetricsDialog);
 }
 
 async function removePost(post, button) {
@@ -1193,7 +1216,7 @@ postsTableBody.addEventListener('click', (event) => {
 });
 
 for (const buttonId of ['close-edit-metrics', 'cancel-edit-metrics']) {
-  document.querySelector(`#${buttonId}`).addEventListener('click', () => editMetricsDialog.close());
+  document.querySelector(`#${buttonId}`).addEventListener('click', () => window.closeAppModal(editMetricsDialog));
 }
 
 editMetricsForm.addEventListener('submit', async (event) => {
@@ -1214,13 +1237,13 @@ editMetricsForm.addEventListener('submit', async (event) => {
       body: JSON.stringify(payload)
     });
   } catch (error) {
-    showToast(error.message, true);
+    if (!window.showModalError(editMetricsForm, error.message)) showToast(error.message, true);
     return;
   } finally {
     button.disabled = false;
   }
 
-  editMetricsDialog.close();
+  window.closeAppModal(editMetricsDialog, { force: true });
   showToast('Snapshot salvato.');
   try {
     await loadDashboard();
