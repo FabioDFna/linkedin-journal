@@ -114,6 +114,15 @@ async function startApplication() {
       headers: request.headers,
       body: request.body
     });
+    if (request.binary) {
+      const buffer = Buffer.from(await response.arrayBuffer());
+      return {
+        status: response.status,
+        bodyBase64: buffer.toString('base64'),
+        contentType: response.headers.get('content-type') || 'application/octet-stream',
+        contentDisposition: response.headers.get('content-disposition') || ''
+      };
+    }
     return { status: response.status, body: await response.text() };
   });
 

@@ -10,9 +10,10 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
-    <link rel="stylesheet" href="./styles.css?v=9">
+    <link rel="stylesheet" href="./styles.css?v=10">
     <script src="./vendor/chart.umd.js"></script>
-    <script src="./app.js?v=13" defer></script>
+    <script src="./app.js?v=14" defer></script>
+    <script src="./jobs.js?v=1" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -29,7 +30,7 @@
 
       <main>
         <nav class="main-tabs" aria-label="Sezioni principali">
-          <div class="main-tabs-list" role="tablist" aria-label="Statistiche o nuovi post">
+          <div class="main-tabs-list" role="tablist" aria-label="Statistiche, nuovi post o lavoro">
             <button id="tab-statistiche" class="main-tab" type="button" role="tab"
               aria-selected="true" aria-controls="panel-statistiche" data-main-tab="statistiche">
               <span aria-hidden="true">▤</span> Statistiche
@@ -37,6 +38,10 @@
             <button id="tab-nuovi-post" class="main-tab" type="button" role="tab"
               aria-selected="false" aria-controls="panel-nuovi-post" data-main-tab="nuovi-post" tabindex="-1">
               <span aria-hidden="true">✎</span> Nuovi post
+            </button>
+            <button id="tab-lavoro" class="main-tab" type="button" role="tab"
+              aria-selected="false" aria-controls="panel-lavoro" data-main-tab="lavoro" tabindex="-1">
+              <span aria-hidden="true">◆</span> Lavoro
             </button>
           </div>
         </nav>
@@ -353,6 +358,244 @@
         </section>
 
         </div>
+        <div id="panel-lavoro" class="main-tab-panel" role="tabpanel" aria-labelledby="tab-lavoro" data-main-panel="lavoro" hidden>
+        <section class="jobs-section" aria-label="Lavoro">
+          <div class="account-section-heading">
+            <div>
+              <p class="eyebrow">RICERCA, CANDIDATURE E RISULTATI</p>
+              <h2>Lavoro</h2>
+              <p class="jobs-intro">Annunci da API pubbliche, importazioni e inserimento manuale. Nessun filtro rigido preimpostato: scegli tu in pagina. CV, contatti, note e candidature restano nel database locale.</p>
+            </div>
+            <span id="jobs-summary-pill" class="period-pill">Caricamento…</span>
+          </div>
+
+          <nav class="jobs-subnav" aria-label="Sezioni Lavoro">
+            <a href="#jobs-overview">Panoramica</a>
+            <a href="#jobs-listings-section">Annunci</a>
+            <a href="#jobs-pipeline-section">Pipeline</a>
+            <a href="#jobs-cv-section">CV master</a>
+            <a href="#jobs-companies-section">Aziende e contatti</a>
+            <a href="#jobs-offers-section">Offerte</a>
+            <a href="#jobs-learning-section">Apprendimento</a>
+          </nav>
+
+          <section id="jobs-overview" class="jobs-block">
+            <div class="jobs-kpi-grid" id="jobs-kpis"></div>
+            <div class="jobs-grid-two">
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">PROMEMORIA INTERNI</p><h3>Da non perdere</h3></div></div>
+                <div id="jobs-reminders" class="jobs-list"></div>
+                <p class="form-hint">Solo promemoria nella dashboard: nessuna notifica esterna e nessun messaggio di follow-up generato.</p>
+              </article>
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">OBIETTIVO SETTIMANALE</p><h3>Candidature mirate</h3></div></div>
+                <form id="jobs-settings-form" class="jobs-inline-form">
+                  <label class="field"><span>Obiettivo</span><input type="number" name="weekly_goal" min="0" max="100" step="1"></label>
+                  <button class="button button-light" type="submit">Salva obiettivo</button>
+                </form>
+                <div id="jobs-goal-progress"></div>
+              </article>
+            </div>
+            <div class="jobs-grid-two">
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">ULTIMI 30 GIORNI</p><h3>Candidature per giorno</h3></div></div>
+                <div class="jobs-chart-wrap"><canvas id="jobs-daily-chart" aria-label="Grafico candidature inviate per giorno negli ultimi 30 giorni"></canvas></div>
+                <p id="jobs-chart-empty" class="empty-chart" hidden>Ancora nessuna candidatura registrata: il grafico si popolerà con gli invii reali.</p>
+              </article>
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">FUNNEL</p><h3>Conversioni</h3></div></div>
+                <div id="jobs-funnel"></div>
+              </article>
+            </div>
+            <div id="jobs-breakdowns" class="jobs-breakdowns"></div>
+          </section>
+
+          <section id="jobs-listings-section" class="jobs-block">
+            <div class="jobs-section-heading">
+              <div><p class="eyebrow">ANNUNCI</p><h3>Trova, importa, valuta</h3></div>
+              <span id="jobs-listings-count" class="count-pill">0 annunci</span>
+            </div>
+
+            <div class="jobs-grid-two">
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">API PUBBLICHE SENZA CHIAVE</p><h3>Cerca annunci</h3></div></div>
+                <form id="jobs-search-form" class="jobs-inline-form">
+                  <label class="field jobs-grow"><span>Parole chiave</span><input type="search" name="query" maxlength="160" value="software developer" placeholder="Es. PHP developer, Node.js, full-stack"></label>
+                  <button class="button button-green" type="submit">Cerca e importa</button>
+                </form>
+                <p class="form-hint">Fonti: Arbeitnow (Europa) e Himalayas (remoto), con attribuzione e link originale. Nessuno scraping LinkedIn/Indeed e nessuna candidatura automatica.</p>
+                <div id="jobs-search-result" class="jobs-message" role="status"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">FALLBACK MANUALE</p><h3>Incolla un annuncio</h3></div></div>
+                <form id="jobs-parse-form" class="ideas-form">
+                  <label class="field"><span>Testo annuncio</span><textarea name="text" rows="5" maxlength="30000" required placeholder="Incolla qui titolo, azienda, sede, contratto, requisiti…"></textarea></label>
+                  <label class="field"><span>URL originale <small>(opzionale)</small></span><input type="url" name="source_url" placeholder="https://…"></label>
+                  <button class="button button-light" type="submit">Analizza e compila il form</button>
+                </form>
+              </article>
+            </div>
+
+            <article class="panel jobs-filters-panel">
+              <div class="panel-heading"><div><p class="eyebrow">SELEZIONI IN PAGINA</p><h3>Filtri e ordinamento</h3></div></div>
+              <form id="jobs-filters-form" class="jobs-filters">
+                <label class="field"><span>Testo / azienda</span><input type="search" name="text" placeholder="Cerca…"></label>
+                <label class="field"><span>Tecnologia / ruolo</span><input type="search" name="technology" placeholder="PHP, Node, full-stack…"></label>
+                <label class="field"><span>Sede</span><input type="search" name="location" placeholder="Napoli, Italia, Europe…"></label>
+                <label class="field"><span>Modalità</span><select name="work_mode"><option value="">Tutte</option><option value="remoto">Remoto</option><option value="ibrido">Ibrido</option><option value="presenza">Presenza</option></select></label>
+                <label class="field"><span>Contratto contiene</span><input type="search" name="contract" placeholder="Indeterminato, full-time…"></label>
+                <label class="field"><span>Fonte</span><select name="source"><option value="">Tutte</option></select></label>
+                <label class="field"><span>Stato</span><select name="status"><option value="">Tutti</option></select></label>
+                <label class="field"><span>Salario minimo</span><input type="number" name="salary_min" min="0" step="1000" placeholder="30000"></label>
+                <label class="field"><span>Punteggio minimo</span><input type="number" name="match_min" min="0" max="100" step="1" placeholder="0"></label>
+                <label class="field"><span>Pubblicato dal</span><input type="date" name="published_from"></label>
+                <label class="field"><span>Ordina per</span><select name="sort"><option value="match">Compatibilità</option><option value="recent">Più recenti</option><option value="salary">Salario</option><option value="deadline">Scadenza</option><option value="company">Azienda</option></select></label>
+                <button class="button button-light" type="reset">Azzera filtri</button>
+              </form>
+            </article>
+
+            <div id="jobs-listings" class="jobs-listings"></div>
+            <p id="jobs-listings-empty" class="ideas-empty" hidden>Nessun annuncio con questi filtri. Cerca nelle API pubbliche, incolla un annuncio oppure inseriscilo manualmente.</p>
+
+            <article class="panel" id="jobs-listing-editor">
+              <div class="panel-heading"><div><p class="eyebrow">INSERIMENTO / MODIFICA</p><h3 id="jobs-listing-form-title">Nuovo annuncio manuale</h3></div></div>
+              <form id="jobs-listing-form" class="jobs-form-grid">
+                <input type="hidden" name="id">
+                <label class="field"><span>Titolo *</span><input type="text" name="title" maxlength="240" required></label>
+                <label class="field"><span>Azienda</span><input type="text" name="company_name" maxlength="200"></label>
+                <label class="field"><span>Sede</span><input type="text" name="location" maxlength="200"></label>
+                <label class="field"><span>Modalità</span><select name="work_mode"><option value="">Non indicata</option><option value="remoto">Remoto</option><option value="ibrido">Ibrido</option><option value="presenza">Presenza</option></select></label>
+                <label class="field"><span>Contratto</span><input type="text" name="contract_type" maxlength="160" placeholder="Tempo indeterminato, full-time…"></label>
+                <label class="field"><span>Seniority</span><input type="text" name="seniority" maxlength="120"></label>
+                <label class="field"><span>RAL / salario minimo</span><input type="number" name="salary_min" min="0" step="100"></label>
+                <label class="field"><span>RAL / salario massimo</span><input type="number" name="salary_max" min="0" step="100"></label>
+                <label class="field"><span>Valuta</span><input type="text" name="salary_currency" maxlength="8" value="EUR"></label>
+                <label class="field"><span>Fonte</span><input type="text" name="source" maxlength="120" value="Manuale"></label>
+                <label class="field jobs-span-two"><span>URL originale</span><input type="url" name="source_url" placeholder="https://…"></label>
+                <label class="field"><span>Pubblicato il</span><input type="date" name="published_at"></label>
+                <label class="field"><span>Scadenza</span><input type="date" name="expires_at"></label>
+                <label class="field"><span>Stato pipeline</span><select name="status"></select></label>
+                <label class="field"><span>Canale candidatura</span><input type="text" name="channel" maxlength="160" placeholder="Sito aziendale, LinkedIn, Indeed…"></label>
+                <label class="field jobs-span-two"><span>Descrizione</span><textarea name="description" rows="6" maxlength="30000"></textarea></label>
+                <label class="field jobs-span-two"><span>Requisiti</span><textarea name="requirements" rows="4" maxlength="10000"></textarea></label>
+                <label class="field"><span>Motivo scarto / esito</span><input type="text" name="outcome_reason" maxlength="1000"></label>
+                <label class="field"><span>Prossima azione</span><input type="text" name="next_action" maxlength="500"></label>
+                <label class="field"><span>Data prossima azione</span><input type="date" name="next_action_at"></label>
+                <label class="field jobs-span-two"><span>Note private</span><textarea name="notes" rows="3" maxlength="5000"></textarea></label>
+                <div class="jobs-form-actions jobs-span-two">
+                  <button class="button button-green" type="submit">Salva annuncio</button>
+                  <button class="button button-light" type="button" id="jobs-listing-reset">Nuovo / annulla modifica</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="panel" id="jobs-detail-panel" hidden>
+              <div class="panel-heading"><div><p class="eyebrow">DETTAGLIO CANDIDATURA</p><h3 id="jobs-detail-title">Annuncio</h3></div></div>
+              <div id="jobs-detail"></div>
+            </article>
+          </section>
+
+          <section id="jobs-pipeline-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">PIPELINE</p><h3>Stato delle candidature</h3></div></div>
+            <div id="jobs-pipeline" class="jobs-pipeline"></div>
+          </section>
+
+          <section id="jobs-cv-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">CV MASTER</p><h3>La base vera, da personalizzare</h3></div></div>
+            <article class="panel">
+              <p class="form-hint">Contatti inizialmente vuoti: inseriscili solo localmente se vuoi mostrarli nel PDF. Esperienze: una per blocco, formato <code>Titolo | Azienda | Sede | Periodo</code>, poi bullet con <code>-</code>. Istruzione: <code>Titolo | Istituto | Periodo</code>. Lingue: <code>Lingua | Livello</code>.</p>
+              <form id="jobs-cv-master-form" class="jobs-form-grid">
+                <label class="field"><span>Nome completo *</span><input type="text" name="full_name" maxlength="160" required></label>
+                <label class="field"><span>Headline *</span><input type="text" name="headline" maxlength="240" required></label>
+                <label class="field"><span>Email</span><input type="email" name="email" maxlength="254"></label>
+                <label class="field"><span>Telefono</span><input type="text" name="phone" maxlength="80"></label>
+                <label class="field"><span>Località</span><input type="text" name="location" maxlength="160"></label>
+                <label class="field"><span>LinkedIn URL</span><input type="url" name="linkedin_url"></label>
+                <label class="field"><span>GitHub URL</span><input type="url" name="github_url"></label>
+                <label class="field"><span>Sito web</span><input type="url" name="website"></label>
+                <label class="field jobs-span-two"><span>Sommario</span><textarea name="summary" rows="4" maxlength="3000"></textarea></label>
+                <label class="field jobs-span-two"><span>Competenze <small>(separate da virgola)</small></span><textarea name="skills" rows="3"></textarea></label>
+                <label class="field jobs-span-two"><span>Esperienze</span><textarea name="experiences" rows="10"></textarea></label>
+                <label class="field"><span>Istruzione</span><textarea name="education" rows="4"></textarea></label>
+                <label class="field"><span>Lingue</span><textarea name="languages" rows="4"></textarea></label>
+                <div class="jobs-form-actions jobs-span-two"><button class="button button-green" type="submit">Salva CV master</button></div>
+              </form>
+            </article>
+          </section>
+
+          <section id="jobs-companies-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">AZIENDE E CONTATTI</p><h3>Schede essenziali, dati locali</h3></div></div>
+            <div class="jobs-grid-two">
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">AZIENDA</p><h3 id="jobs-company-form-title">Nuova azienda</h3></div></div>
+                <form id="jobs-company-form" class="ideas-form">
+                  <input type="hidden" name="id">
+                  <label class="field"><span>Nome *</span><input type="text" name="name" maxlength="200" required></label>
+                  <label class="field"><span>Sito</span><input type="url" name="website"></label>
+                  <label class="field"><span>Sede</span><input type="text" name="location" maxlength="200"></label>
+                  <label class="field"><span>Settore</span><input type="text" name="sector" maxlength="160"></label>
+                  <label class="field"><span>Dimensione</span><input type="text" name="size" maxlength="120" placeholder="11-50, 201-500…"></label>
+                  <label class="field"><span>Note</span><textarea name="notes" rows="3" maxlength="3000"></textarea></label>
+                  <div class="jobs-form-actions"><button class="button button-green" type="submit">Salva azienda</button><button class="button button-light" type="button" id="jobs-company-reset">Nuova</button></div>
+                </form>
+                <div id="jobs-companies" class="jobs-list"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">CONTATTO</p><h3 id="jobs-contact-form-title">Nuovo contatto</h3></div></div>
+                <form id="jobs-contact-form" class="ideas-form">
+                  <input type="hidden" name="id">
+                  <label class="field"><span>Nome *</span><input type="text" name="name" maxlength="200" required></label>
+                  <label class="field"><span>Ruolo</span><input type="text" name="role" maxlength="200"></label>
+                  <label class="field"><span>Azienda</span><select name="company_id"><option value="">Nessuna</option></select></label>
+                  <label class="field"><span>Annuncio / candidatura</span><select name="listing_id"><option value="">Nessuno</option></select></label>
+                  <label class="field"><span>Email</span><input type="email" name="email" maxlength="254"></label>
+                  <label class="field"><span>LinkedIn URL</span><input type="url" name="linkedin_url"></label>
+                  <label class="field"><span>Ultimo contatto</span><input type="date" name="last_contact_at"></label>
+                  <label class="field"><span>Note</span><textarea name="notes" rows="3" maxlength="3000"></textarea></label>
+                  <div class="jobs-form-actions"><button class="button button-green" type="submit">Salva contatto</button><button class="button button-light" type="button" id="jobs-contact-reset">Nuovo</button></div>
+                </form>
+                <div id="jobs-contacts" class="jobs-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <section id="jobs-offers-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">CONFRONTO OFFERTE</p><h3>Valuta con criteri espliciti</h3></div></div>
+            <article class="panel">
+              <p class="form-hint">Punteggi da 1 a 5. Peso trasparente: RAL 30%, crescita 25%, sede 15%, equilibrio vita-lavoro 15%, stabilità 15%. È un aiuto alla decisione, non una sentenza.</p>
+              <form id="jobs-offer-form" class="jobs-form-grid">
+                <input type="hidden" name="id">
+                <label class="field"><span>Candidatura *</span><select name="listing_id" required></select></label>
+                <label class="field"><span>RAL</span><input type="number" name="ral" min="0" step="100"></label>
+                <label class="field"><span>Contratto</span><input type="text" name="contract_type" maxlength="160"></label>
+                <label class="field"><span>Sede</span><input type="text" name="location" maxlength="200"></label>
+                <label class="field"><span>Giorni presenza / settimana</span><input type="number" name="presence_days" min="0" max="7" step="0.5"></label>
+                <label class="field"><span>Data inizio</span><input type="date" name="start_date"></label>
+                <label class="field"><span>Scadenza decisione</span><input type="date" name="decision_deadline"></label>
+                <label class="field jobs-span-two"><span>Benefit</span><textarea name="benefits" rows="3" maxlength="3000"></textarea></label>
+                <label class="field"><span>Punteggio RAL</span><input type="number" name="score_salary" min="1" max="5" step="1"></label>
+                <label class="field"><span>Punteggio crescita</span><input type="number" name="score_growth" min="1" max="5" step="1"></label>
+                <label class="field"><span>Punteggio sede</span><input type="number" name="score_location" min="1" max="5" step="1"></label>
+                <label class="field"><span>Punteggio vita-lavoro</span><input type="number" name="score_work_life" min="1" max="5" step="1"></label>
+                <label class="field"><span>Punteggio stabilità</span><input type="number" name="score_stability" min="1" max="5" step="1"></label>
+                <label class="field jobs-span-two"><span>Note</span><textarea name="notes" rows="3" maxlength="3000"></textarea></label>
+                <div class="jobs-form-actions jobs-span-two"><button class="button button-green" type="submit">Salva offerta</button><button class="button button-light" type="button" id="jobs-offer-reset">Nuova</button></div>
+              </form>
+              <div id="jobs-offers" class="jobs-offers"></div>
+            </article>
+          </section>
+
+          <section id="jobs-learning-section" class="jobs-block">
+            <div class="jobs-section-heading"><div><p class="eyebrow">APPRENDIMENTO DAI RIFIUTI</p><h3>Cosa studiare, con prove</h3></div></div>
+            <article class="panel">
+              <p class="form-hint">Aggreghiamo competenze richieste e non presenti nel CV master, dando più peso a rifiutate/nessuna risposta. Frequenza non significa causalità certa.</p>
+              <div id="jobs-learning" class="jobs-learning"></div>
+            </article>
+          </section>
+        </section>
+        </div>
+
       </main>
 
       <footer class="footer">

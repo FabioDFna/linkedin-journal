@@ -1,7 +1,7 @@
 {
   "name": "post-linkedin",
-  "version": "1.1.0",
-  "description": "Dashboard locale per tracciare i post e le metriche LinkedIn",
+  "version": "1.2.0",
+  "description": "Dashboard locale per post LinkedIn, idee contenuti e ricerca lavoro",
   "main": "electron-main.js",
   "scripts": {
     "test": "node --test",
@@ -20,7 +20,8 @@
     "better-sqlite3": "^13.2.0",
     "chart.js": "4.6.2",
     "exceljs": "^4.4.0",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pdfkit": "^0.17.2"
   },
   "devDependencies": {
     "electron": "45.6.1",

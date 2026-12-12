@@ -8,6 +8,9 @@ const state = {
   analytics: null,
   demographics: [],
   ideas: null,
+  jobs: null,
+  jobsChart: null,
+  jobsSelectedId: null,
   toastTimeout: null,
   installPrompt: null
 };
@@ -75,6 +78,9 @@ function activateMainTab(tabName, { focus = false, remember = true } = {}) {
     try { window.localStorage.setItem(MAIN_TAB_STORAGE_KEY, validTab); } catch { /* storage non disponibile */ }
   }
   if (validTab === 'statistiche') resizeStatisticsCharts();
+  if (validTab === 'lavoro' && typeof renderJobsChart === 'function' && state.jobs) {
+    window.requestAnimationFrame(() => renderJobsChart());
+  }
   return validTab;
 }
 
@@ -975,17 +981,20 @@ ideasDrafts.addEventListener('click', async (event) => {
 
 async function loadDashboard() {
   const selectedChartPost = chartPostSelect.value;
-  const [summary, posts, analytics, ideas] = await Promise.all([
+  const [summary, posts, analytics, ideas, jobs] = await Promise.all([
     requestJson('/api/posts/dashboard'),
     requestJson('/api/posts'),
     requestJson('/api/analytics'),
-    requestJson('/api/ideas')
+    requestJson('/api/ideas'),
+    requestJson('/api/jobs')
   ]);
   state.posts = posts;
   state.ideas = ideas;
+  state.jobs = jobs;
   renderSummary(summary);
   renderPosts();
   renderIdeas();
+  if (typeof renderJobs === 'function') renderJobs();
   renderAccountAnalytics(analytics);
   fillChartPostSelect(selectedChartPost);
   await loadChart();

@@ -14,6 +14,8 @@ db/*.sqlite-*
 *.xlsx
 *.xls
 *.csv
+*.pdf
+cv-generati/
 
 npm-debug.log*
 Thumbs.db

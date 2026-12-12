@@ -1,13 +1,14 @@
 # LinkedIn Journal
 
-**Versione 1.1.0**
+**Versione 1.2.0**
 
-LinkedIn Journal è una web app locale, installabile come PWA e disponibile anche come app desktop Electron per Windows. Unisce due aree in un’unica interfaccia a tab:
+LinkedIn Journal è una web app locale, installabile come PWA e disponibile anche come app desktop Electron per Windows. Unisce tre aree in un’unica interfaccia a tab:
 
 - **Statistiche** — importa gli export Excel di LinkedIn e segue nel tempo metriche di post e account.
 - **Nuovi post** — aiuta a ideare il prossimo contenuto con quiz dell’umore, contesto del feed, trend tech, tre bozze con hashtag e immagine/GIF, feedback e collegamento ai risultati reali.
+- **Lavoro** — cerca/importa annunci, li valuta con un matching trasparente, gestisce pipeline candidature, aziende, contatti, CV mirati in PDF, statistiche, offerte e apprendimento dai rifiuti.
 
-L’obiettivo è chiudere il cerchio: le idee nascono da competenze, umore, feed e trend; dopo la pubblicazione, le metriche importate in Statistiche dicono cosa ha funzionato e alimentano i segnali per le bozze successive.
+L’obiettivo è chiudere il cerchio: le idee nascono da competenze, umore, feed e trend; dopo la pubblicazione, le metriche importate in Statistiche dicono cosa ha funzionato e alimentano i segnali per le bozze successive. Nel tab Lavoro, candidature ed esiti reali aiutano a capire quali competenze rafforzare e possono diventare nuovi contenuti professionali.
 
 Non usa le API di LinkedIn e non fa scraping. Le metriche vengono lette dai report Excel scelti dall’utente; lo snapshot del feed è un dato datato importato via API locale dopo un controllo in sola lettura (vedi sotto).
 
@@ -23,7 +24,7 @@ Non usa le API di LinkedIn e non fa scraping. Le metriche vengono lette dai repo
 
 ### Nuovi post
 
-- Due tab principali in alto, **Statistiche** e **Nuovi post**: un solo pannello visibile alla volta, tab attivo evidente, navigazione da tastiera (frecce, Home, Fine) e ultimo tab ricordato nel browser. Al primo avvio si apre Statistiche.
+- Tre tab principali in alto, **Statistiche**, **Nuovi post** e **Lavoro**: un solo pannello visibile alla volta, tab attivo evidente, navigazione da tastiera (frecce, Home, Fine) e ultimo tab ricordato nel browser. Al primo avvio si apre Statistiche.
 - **Quiz dell’umore** del giorno: intenzione, energia, livello di esposizione, argomento e nota personale opzionale.
 - **Profilo/voce modificabile**, preimpostato per Fabio Di Fusco: Full-Stack Web Developer; PHP, JavaScript/Node.js, Python, SQL, agentic coding e testing assistiti da AI, percorso in cyber security; post originali e personali, niente cliché copia-incolla.
 - **Snapshot datato del feed** salvato nel database locale con data/ora del controllo, sintesi, temi, hook e stili. Viene importato via API JSON, per esempio da Muse dopo un controllo del feed nel browser in sola lettura e con il login dell’utente. Non è tempo reale e l’interfaccia lo etichetta come snapshot.
@@ -34,11 +35,25 @@ Non usa le API di LinkedIn e non fa scraping. Le metriche vengono lette dai repo
 - **Immagine o GIF per ogni bozza**: anteprima, testo alternativo modificabile, fonte, licenza, attribuzione, link per aprire/scaricare il media e pulsante **Cambia immagine/GIF** senza rigenerare il testo.
 - Bozze modificabili, copiabili, valutabili con feedback, con stato bozza/pubblicata/scartata e collegamento opzionale a un post tracciato in Statistiche.
 
+### Lavoro
+
+- **Annunci da più canali leciti**: ricerca tramite API pubbliche senza chiave Arbeitnow (Europa) e Himalayas (remoto), import batch via API locale per annunci trovati da Muse, parsing euristico di testo incollato e inserimento manuale completo. Nessuno scraping LinkedIn/Indeed e nessuna candidatura automatica: il link originale resta sempre visibile per candidarsi personalmente.
+- **Nessun filtro rigido preimpostato**: sede, modalità, contratto, fonte, stato, salario, punteggio, data, tecnologia/ruolo e testo sono selezioni applicabili in pagina. Anche un trasferimento resta una scelta dell’utente, non un’esclusione automatica.
+- **Match score trasparente 0–100** con breakdown per competenze, ruolo, esperienza/seniority, modalità/sede, contratto, lingua e completezza/red flag. Competenze coperte e mancanti sono esplicitate.
+- **Deduplicazione** per URL normalizzato oppure azienda + titolo + sede normalizzati.
+- **Pipeline candidature** con stati da valutare, da candidare, inviata, risposta, call, colloquio tecnico, colloquio finale, offerta, assunto, rifiutata, nessuna risposta, ritirata e scaduta; eventi datati, canale, prossima azione e promemoria solo interni alla dashboard. Non viene generato alcun messaggio gentile di follow-up e non ci sono notifiche esterne.
+- **Schede azienda essenziali** (sito, sede, settore, dimensione, note), create anche automaticamente dagli annunci, e **contatti locali** collegabili ad azienda e candidatura.
+- **CV master strutturato e modificabile**, predisposto solo con dati professionali noti e contatti vuoti. Per ogni annuncio genera una variante mirata salvata nello storico: headline/sommario, competenze riordinate, esperienze pertinenti, keyword coperte/mancanti, lettera di presentazione e messaggio recruiter modificabili. Non inventa competenze o esperienze.
+- **Download CV solo in PDF**, generato localmente con PDFKit, anche dalla versione desktop. È possibile segnare quale versione è stata usata/inviata.
+- **Statistiche candidature**: oggi/settimana/mese, grafico ultimi 30 giorni, funnel e conversioni, tempo medio/mediano di risposta, breakdown per fonte, ruolo/tecnologia, sede/modalità, contratto e motivi di esito, obiettivo settimanale modificabile.
+- **Apprendimento dai rifiuti**: competenze richieste mancanti aggregate per frequenza, con più peso a rifiutate/nessuna risposta, esempi e suggerimenti di studio senza affermare causalità certa. Da un tema si può creare una bozza modificabile in Nuovi post; non viene pubblicata automaticamente.
+- **Confronto offerte** con RAL, contratto, sede, giorni di presenza, benefit, date e punteggi modificabili. Peso trasparente: RAL 30%, crescita 25%, sede 15%, equilibrio vita-lavoro 15%, stabilità 15%.
+
 ## Requisiti
 
 - Node.js 22 o successivo
 - npm
-- Connessione Internet solo per le funzioni esterne opzionali descritte sotto (trend, media remoti, provider AI se configurato). Statistiche, import Excel, database e generatore locale funzionano in locale.
+- Connessione Internet solo per le funzioni esterne opzionali descritte sotto (trend, media remoti, annunci pubblici, provider AI se configurato). Statistiche, import Excel, database e generatore locale funzionano in locale.
 
 ## Avvio
 
@@ -93,6 +108,15 @@ Nel tab **Statistiche** seleziona **Importa Excel** e scegli un file `.xlsx` esp
 5. Copia testo + hashtag per LinkedIn, scarica/apri il media e pubblica personalmente.
 6. Segna feedback e stato; quando il post compare nelle statistiche importate, collegalo alla bozza per chiudere il cerchio con le metriche.
 
+## Lavoro: flusso di lavoro
+
+1. Apri il tab **Lavoro** e cerca annunci con parole chiave, oppure incolla/inserisci manualmente un annuncio trovato altrove.
+2. Usa filtri e ordinamento in pagina; apri il breakdown del match per capire perché un annuncio è in alto o in basso.
+3. Porta l’annuncio in pipeline, registra canale, prossima azione ed eventi. La candidatura va sempre inviata personalmente sul sito originale.
+4. Controlla il CV master e inserisci localmente i contatti solo se vuoi mostrarli nel PDF.
+5. Dal dettaglio annuncio genera il CV mirato, verifica keyword mancanti, rifinisci lettera/messaggio, scarica il PDF e segna la versione usata.
+6. Registra risposte, call, colloqui, offerte e motivi di esito: statistiche e apprendimento si aggiornano dai dati reali.
+
 ## API esterne già collegate senza chiave
 
 Queste integrazioni funzionano senza account e senza chiavi personali. Se la rete non è disponibile, l’app conserva i dati già salvati e usa fallback locali dove previsto.
@@ -105,6 +129,17 @@ Pulsante **Aggiorna trend** oppure `POST /api/ideas/trends/refresh`:
 - **DEV Community** tramite DEV.to API (`dev.to/api/articles`).
 
 L’app invia solo parole chiave generiche rilevanti per il profilo tecnico: PHP, JavaScript/Node, Python, SQL/database, AI coding e cyber security. I risultati vengono filtrati per pertinenza, deduplicati e salvati in SQLite con titolo, sintesi, fonte, URL e data di pubblicazione/osservazione. Nessun trend inventato viene presentato come reale. Per disabilitare le chiamate trend: `LINKEDIN_JOURNAL_TRENDS_PROVIDER=off`.
+
+### Annunci di lavoro pubblici
+
+Pulsante **Cerca e importa** oppure `POST /api/jobs/search` con `{"query":"PHP developer"}`:
+
+- **Arbeitnow Job Board API** (`arbeitnow.com/api/job-board-api`): annunci soprattutto europei da ATS, con link alla pagina Arbeitnow.
+- **Himalayas Remote Jobs API** (`himalayas.app/jobs/api/search`): annunci remoti, con `applicationLink`, attribuzione Himalayas, salario e scadenza quando disponibili.
+
+Vengono inviate solo le parole chiave di ricerca scelte dall’utente. I risultati pertinenti vengono deduplicati e salvati localmente con fonte, URL originale e data. Se una fonte è offline, l’altra può comunque importare; se entrambe falliscono, restano annunci salvati e inserimento manuale. Per disabilitare le chiamate: `LINKEDIN_JOURNAL_JOBS_PROVIDER=off`.
+
+Copertura e limiti: Arbeitnow è forte in Europa/Germania e Himalayas sul remoto internazionale; annunci italiani locali, LinkedIn e Indeed possono non comparire. Per quelli usa import Muse, testo incollato o inserimento manuale. Controlla sempre annuncio originale, scadenza e requisiti prima di candidarti.
 
 ### Immagini con licenza libera
 
@@ -142,7 +177,7 @@ Nessuna chiave GIPHY è inclusa nel codice. Rispetta termini GIPHY e diritti del
 
 Di base le bozze sono generate da un **generatore locale deterministico/strutturato**: nessuna chiave, nessuna rete per il testo, nessun costo. È trasparente e modificabile (`services/draftGenerator.js`), ma non è un agente AI: le bozze vanno sempre rifinite personalmente.
 
-In alternativa puoi collegare un provider AI OpenAI-compatibile tramite variabili d’ambiente. La chiave deve essere tua e non va mai committata nel repository:
+Lo stesso provider opzionale può rifinire headline, sommario, lettera e messaggio recruiter del CV mirato, senza poter aggiungere competenze o esperienze: keyword e sezioni strutturate restano calcolate localmente. In alternativa puoi collegare un provider AI OpenAI-compatibile tramite variabili d’ambiente. La chiave deve essere tua e non va mai committata nel repository:
 
 ```powershell
 $env:LINKEDIN_JOURNAL_AI_API_KEY = "la-tua-chiave"
@@ -186,32 +221,65 @@ API locali principali:
 - `PUT|DELETE /api/ideas/drafts/:id`
 - `POST /api/ideas/drafts/:id/media/refresh`
 
+Import batch annunci trovati da Muse o da altre ricerche lecite:
+
+```bash
+curl -X POST http://127.0.0.1:3000/api/jobs/import \
+  -H "content-type: application/json" \
+  -d '{"jobs":[{"title":"Full-Stack Developer","company_name":"Esempio","location":"Napoli","work_mode":"ibrido","contract_type":"Tempo indeterminato","source":"Import Muse","source_url":"https://example.com/job","description":"PHP, Node.js e SQL","requirements":"PHP, Node.js, SQL","published_at":"2026-01-10T10:00:00+01:00"}]}'
+```
+
+API locali Lavoro principali:
+
+- `GET /api/jobs`
+- `POST /api/jobs/search`
+- `POST /api/jobs/import`
+- `POST /api/jobs/parse`
+- `POST|PUT|DELETE /api/jobs/listings/:id`
+- `POST /api/jobs/listings/:id/status`
+- `POST|PUT|DELETE /api/jobs/companies/:id`
+- `POST|PUT|DELETE /api/jobs/contacts/:id`
+- `PUT /api/jobs/cv-master`
+- `POST /api/jobs/listings/:id/cv/generate`
+- `PUT|DELETE /api/jobs/cv-versions/:id`
+- `POST /api/jobs/cv-versions/:id/use`
+- `GET /api/jobs/cv-versions/:id/pdf`
+- `POST|PUT|DELETE /api/jobs/offers/:id`
+- `PUT /api/jobs/settings`
+- `POST /api/jobs/learning/draft`
+
 ## Dati e privacy
 
 Il database SQLite della versione web locale viene creato in `db/linkedin-tracker.sqlite` nella cartella dell’app. La versione desktop lo salva nella cartella dati dell’utente. Per la versione web puoi scegliere un percorso diverso impostando `LINKEDIN_DB_PATH` prima di avviare il server.
 
-Il server ascolta solo su `127.0.0.1`. Database locale, file Excel/CSV, `.env`, `node_modules/` e `release/` sono esclusi da Git tramite `.gitignore`: non includerli nei commit o nei repository pubblici. Chart.js è incluso nell’app e i grafici non richiedono connessione a Internet.
+Il server ascolta solo su `127.0.0.1`. Database locale, file Excel/CSV/PDF generati, `.env`, `node_modules/` e `release/` sono esclusi da Git tramite `.gitignore`: non includerli nei commit o nei repository pubblici. Chart.js è incluso nell’app e i grafici non richiedono connessione a Internet.
 
-Snapshot del feed, trend, bozze, hashtag, media scelto, feedback e archivio delle bozze pubblicate/collegate restano nel database SQLite locale. «Elimina tutti i dati» cancella post, metriche, analytics, snapshot, trend e bozze; il profilo/voce resta perché è una preferenza.
+Snapshot del feed, trend, bozze, hashtag, media scelto, feedback, annunci, candidature, eventi, aziende, contatti, versioni CV, offerte e note restano nel database SQLite locale. «Elimina tutti i dati» cancella post, metriche, analytics, snapshot, trend, bozze e tutti i dati personali del tab Lavoro; restano solo preferenze/profili modificabili: profilo/voce Nuovi post, CV master e obiettivo settimanale.
 
 Chiamate esterne possibili:
 
 - **Trend Hacker News/DEV**: solo parole chiave generiche.
 - **Media Openverse/Wikimedia/GIPHY**: solo query generica sul tema; le immagini vengono caricate dai rispettivi host quando mostrate in anteprima.
-- **Provider AI opzionale**: solo se configuri tu chiave e modello; in quel caso il contesto di generazione viene inviato al provider scelto.
+- **Annunci Arbeitnow/Himalayas**: solo parole chiave di ricerca.
+- **Provider AI opzionale**: solo se configuri tu chiave e modello; in quel caso il contesto di generazione bozze o CV viene inviato al provider scelto.
 
 ## Struttura del progetto
 
 - `server.js`: avvio di Express e pubblicazione dell’interfaccia.
-- `routes/` e `controllers/`: API per post, metriche, analytics, importazione e Nuovi post.
+- `routes/` e `controllers/`: API per post, metriche, analytics, importazione, Nuovi post e Lavoro.
 - `services/linkedinWorkbook.js`: lettura e normalizzazione dei fogli Excel.
 - `services/draftGenerator.js`: generatore locale di bozze e provider AI opzionale.
 - `services/hashtags.js`: generazione e normalizzazione degli hashtag.
 - `services/mediaProvider.js`: Openverse, Wikimedia Commons, GIPHY opzionale e card SVG locale.
 - `services/trendProvider.js`: trend pubblici da Hacker News e DEV Community.
+- `services/jobProvider.js`: annunci pubblici Arbeitnow e Himalayas con attribuzione/link originale.
+- `services/jobMatching.js`: estrazione competenze, match trasparente e deduplicazione.
+- `services/jobParser.js`: parsing euristico di annunci incollati.
+- `services/cvGenerator.js` e `services/cvPdf.js`: CV mirato locale/AI opzionale e PDF reale.
+- `services/jobStats.js`: funnel, conversioni, promemoria interni e apprendimento dai rifiuti.
 - `db/database.js`: schema SQLite e migrazioni idempotenti.
-- `public/`: interfaccia a tab Statistiche/Nuovi post, stili, JavaScript e risorse PWA.
-- `tests/`: test end-to-end delle API e test unitari per hashtag, media e trend con fetch simulata; i test automatici non dipendono da API esterne reali.
+- `public/`: interfaccia a tab Statistiche/Nuovi post/Lavoro, stili, JavaScript e risorse PWA.
+- `tests/`: test end-to-end delle API e test unitari per hashtag, media, trend, matching, provider annunci, parsing, CV/PDF e statistiche lavoro con fetch simulata; i test automatici non dipendono da API esterne reali.
 - `CHANGELOG.md`: novità per versione.
 
 ## Test
@@ -220,7 +288,7 @@ Chiamate esterne possibili:
 npm test
 ```
 
-La suite copre flusso esistente post/metriche/import Excel/analytics, tab e sezione Nuovi post, sostituzione delle bozze a ogni generazione, hashtag, media con fallback locale, refresh trend offline/simulato e collegamento bozza-post tracciato.
+La suite copre flusso esistente post/metriche/import Excel/analytics, tab Statistiche/Nuovi post/Lavoro, sostituzione bozze, hashtag, media/trend offline, CRUD annunci/aziende/contatti, dedupe/match, pipeline/eventi/statistiche, CV mirato/PDF, offerte, learning, import annunci simulato/offline e collegamento con Nuovi post.
 
 ## Autore e licenza
 

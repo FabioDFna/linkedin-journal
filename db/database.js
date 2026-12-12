@@ -254,4 +254,227 @@ if (addedCurrentColumn) {
   `);
 }
 
+// --- Lavoro: annunci, aziende, contatti, pipeline, CV e offerte --------
+// Tutti i dati personali di questa sezione restano nel SQLite locale.
+// Le migrazioni sono idempotenti e non inseriscono annunci o candidature
+// fittizie: viene predisposto solo il CV master con dati professionali noti
+// e contatti vuoti, modificabili dall'utente.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS job_companies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    normalized_name TEXT NOT NULL UNIQUE,
+    website TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL DEFAULT '',
+    sector TEXT NOT NULL DEFAULT '',
+    size TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS job_listings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_id INTEGER,
+    title TEXT NOT NULL,
+    company_name TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL DEFAULT '',
+    work_mode TEXT NOT NULL DEFAULT ''
+      CHECK (work_mode IN ('', 'remoto', 'ibrido', 'presenza')),
+    contract_type TEXT NOT NULL DEFAULT '',
+    seniority TEXT NOT NULL DEFAULT '',
+    salary_min REAL CHECK (salary_min IS NULL OR salary_min >= 0),
+    salary_max REAL CHECK (salary_max IS NULL OR salary_max >= 0),
+    salary_currency TEXT NOT NULL DEFAULT 'EUR',
+    source TEXT NOT NULL DEFAULT 'Manuale',
+    source_url TEXT NOT NULL DEFAULT '',
+    external_id TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    requirements TEXT NOT NULL DEFAULT '',
+    published_at TEXT,
+    expires_at TEXT,
+    notes TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'da_valutare'
+      CHECK (status IN (
+        'da_valutare', 'da_candidare', 'inviata', 'risposta', 'call',
+        'colloquio_tecnico', 'colloquio_finale', 'offerta', 'assunto',
+        'rifiutata', 'nessuna_risposta', 'ritirata', 'scaduta'
+      )),
+    outcome_reason TEXT NOT NULL DEFAULT '',
+    channel TEXT NOT NULL DEFAULT '',
+    applied_at TEXT,
+    response_at TEXT,
+    next_action TEXT NOT NULL DEFAULT '',
+    next_action_at TEXT,
+    dedupe_key TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (company_id) REFERENCES job_companies(id) ON DELETE SET NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_job_listings_status
+    ON job_listings (status, updated_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_job_listings_company
+    ON job_listings (company_id);
+
+  CREATE TABLE IF NOT EXISTS job_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    listing_id INTEGER NOT NULL,
+    event_type TEXT NOT NULL DEFAULT 'status',
+    status_from TEXT,
+    status_to TEXT,
+    event_at TEXT NOT NULL DEFAULT (datetime('now')),
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (listing_id) REFERENCES job_listings(id) ON DELETE CASCADE
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_job_events_listing
+    ON job_events (listing_id, event_at DESC, id DESC);
+
+  CREATE TABLE IF NOT EXISTS job_contacts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_id INTEGER,
+    listing_id INTEGER,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    linkedin_url TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    last_contact_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (company_id) REFERENCES job_companies(id) ON DELETE SET NULL,
+    FOREIGN KEY (listing_id) REFERENCES job_listings(id) ON DELETE SET NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS cv_master (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    full_name TEXT NOT NULL,
+    headline TEXT NOT NULL,
+    email TEXT NOT NULL DEFAULT '',
+    phone TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL DEFAULT '',
+    linkedin_url TEXT NOT NULL DEFAULT '',
+    github_url TEXT NOT NULL DEFAULT '',
+    website TEXT NOT NULL DEFAULT '',
+    summary TEXT NOT NULL DEFAULT '',
+    skills_json TEXT NOT NULL DEFAULT '[]',
+    experiences_json TEXT NOT NULL DEFAULT '[]',
+    education_json TEXT NOT NULL DEFAULT '[]',
+    languages_json TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS cv_versions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    listing_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    headline TEXT NOT NULL DEFAULT '',
+    summary TEXT NOT NULL DEFAULT '',
+    skills_json TEXT NOT NULL DEFAULT '[]',
+    experiences_json TEXT NOT NULL DEFAULT '[]',
+    education_json TEXT NOT NULL DEFAULT '[]',
+    languages_json TEXT NOT NULL DEFAULT '[]',
+    covered_keywords_json TEXT NOT NULL DEFAULT '[]',
+    missing_keywords_json TEXT NOT NULL DEFAULT '[]',
+    cover_letter TEXT NOT NULL DEFAULT '',
+    recruiter_message TEXT NOT NULL DEFAULT '',
+    generator TEXT NOT NULL DEFAULT 'locale',
+    warning TEXT NOT NULL DEFAULT '',
+    is_used INTEGER NOT NULL DEFAULT 0 CHECK (is_used IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (listing_id) REFERENCES job_listings(id) ON DELETE CASCADE
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_cv_versions_listing
+    ON cv_versions (listing_id, created_at DESC, id DESC);
+
+  CREATE TABLE IF NOT EXISTS job_offers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    listing_id INTEGER NOT NULL,
+    ral REAL CHECK (ral IS NULL OR ral >= 0),
+    contract_type TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL DEFAULT '',
+    presence_days REAL CHECK (presence_days IS NULL OR presence_days BETWEEN 0 AND 7),
+    benefits TEXT NOT NULL DEFAULT '',
+    start_date TEXT,
+    decision_deadline TEXT,
+    notes TEXT NOT NULL DEFAULT '',
+    scores_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (listing_id) REFERENCES job_listings(id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS job_settings (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    weekly_goal INTEGER NOT NULL DEFAULT 10 CHECK (weekly_goal BETWEEN 0 AND 100),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+`);
+
+db.prepare(`
+  INSERT OR IGNORE INTO job_settings (id, weekly_goal) VALUES (1, 10)
+`).run();
+
+db.prepare(`
+  INSERT OR IGNORE INTO cv_master (
+    id, full_name, headline, email, phone, location, linkedin_url,
+    github_url, website, summary, skills_json, experiences_json,
+    education_json, languages_json
+  ) VALUES (1, ?, ?, '', '', '', '', '', '', ?, ?, ?, ?, ?)
+`).run(
+  'Fabio Di Fusco',
+  'Full-Stack Web Developer',
+  'Full-Stack Web Developer con esperienza nello sviluppo di applicazioni web con PHP, JavaScript/Node.js, Python e database SQL. Lavora sull’intero ciclo di vita del software, dal confronto con il committente al rilascio e alla manutenzione, con attenzione a testing, refactoring e code review anche assistiti da AI.',
+  JSON.stringify([
+    'PHP',
+    'JavaScript',
+    'Node.js',
+    'Python',
+    'SQL',
+    'Sviluppo full-stack',
+    'Agentic coding',
+    'Testing assistito da AI',
+    'Refactoring assistito da AI',
+    'Code review',
+    'Cyber security (percorso di studio)'
+  ]),
+  JSON.stringify([
+    {
+      title: 'Full-Stack / PHP Web Developer',
+      company: 'Ideainnova srl',
+      location: 'Napoli',
+      period: '02/2022 – 11/2026',
+      bullets: [
+        'Sviluppo full-stack di applicazioni web con PHP, JavaScript/Node.js, Python e database SQL.',
+        'Gestione dell’intero ciclo di vita del software, dal confronto con il committente al rilascio e alla manutenzione.',
+        'Testing, refactoring e code review anche con supporto di strumenti AI e agentic coding.'
+      ]
+    },
+    {
+      title: 'Coordinamento, vendite e relazione con il cliente',
+      company: 'Esperienze precedenti, anche in ambito turistico e immobiliare',
+      location: '',
+      period: '2012 – 2021',
+      bullets: [
+        'Coordinamento operativo, attività di vendita e gestione della relazione con il cliente.'
+      ]
+    }
+  ]),
+  JSON.stringify([
+    {
+      title: 'Diploma di Istituto Tecnico e Professionale, indirizzo Economia',
+      institution: 'I.I.S.S. Nitti',
+      period: ''
+    }
+  ]),
+  JSON.stringify([
+    { language: 'Italiano', level: 'Madrelingua' },
+    { language: 'Inglese', level: 'B2' }
+  ])
+);
+
 module.exports = db;

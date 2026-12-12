@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.0 — 2026-12-12
+
+### Novità
+
+- Terzo tab principale **Lavoro**, accanto a Statistiche e Nuovi post, con un solo pannello visibile, navigazione da tastiera, ultimo tab ricordato e layout responsive.
+- Annunci da API pubbliche senza chiave **Arbeitnow** e **Himalayas**, con attribuzione, link originale, data, deduplicazione e fallback offline; import batch via API locale per annunci trovati da Muse, parsing di testo incollato e inserimento manuale completo.
+- Nessun filtro rigido preimpostato: filtri/selezioni in pagina per testo, tecnologia/ruolo, sede, modalità, contratto, fonte, stato, salario, punteggio e data, con ordinamento.
+- Match score trasparente con breakdown e competenze coperte/mancanti/red flag.
+- Pipeline candidature completa con eventi datati, prossima azione e promemoria solo interni; nessun messaggio di follow-up generato e nessuna notifica esterna.
+- Schede azienda essenziali e contatti locali collegabili ad azienda/candidatura.
+- CV master strutturato con contatti vuoti modificabili, varianti mirate per annuncio, lettera e messaggio recruiter, storico versioni, indicazione versione usata e download **solo PDF** generato localmente con PDFKit.
+- Statistiche candidature: giorno/settimana/mese, ultimi 30 giorni, funnel/conversioni, tempo di risposta, breakdown e obiettivo settimanale.
+- Apprendimento dai rifiuti con competenze mancanti ricorrenti, suggerimenti di studio prudenti e creazione di bozza modificabile in Nuovi post.
+- Confronto offerte con criteri e pesi trasparenti.
+
+### Privacy e limiti
+
+- Nessuno scraping LinkedIn/Indeed, nessuna candidatura automatica, nessuna chiave o dato personale nel repository.
+- Annunci, candidature, contatti, note, CV e offerte restano nel SQLite locale; PDF generati, database, export e `.env` sono esclusi da Git.
+- Le API pubbliche coprono soprattutto Europa/remoto internazionale: annunci locali italiani possono richiedere import o inserimento manuale.
+- Provider AI OpenAI-compatibile opzionale via variabili d’ambiente per rifinire testi CV; fallback locale e nessuna competenza inventata.
+
+
 ## 1.1.0 — 2026-12-12
 
 ### Novità

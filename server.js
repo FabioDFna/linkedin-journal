@@ -5,9 +5,10 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 // 512kb: abbastanza per importare via JSON uno snapshot del feed (max 25 post).
-app.use(express.json({ limit: '512kb' }));
+app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: false }));
 app.use('/api/ideas', require('./routes/ideas'));
+app.use('/api/jobs', require('./routes/jobs'));
 app.use('/api/posts', require('./routes/posts'));
 app.use('/api/metrics', require('./routes/metrics'));
 app.use('/api/analytics', require('./routes/analytics'));

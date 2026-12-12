@@ -11,8 +11,16 @@ function clearAllData(req, res) {
     db.prepare('DELETE FROM tech_trends').run();
     db.prepare('DELETE FROM feed_snapshot_posts').run();
     db.prepare('DELETE FROM feed_snapshots').run();
-    // Il profilo/voce resta: è una preferenza, non uno storico. Modificalo
-    // dalla sezione Idee post se vuoi azzerarlo.
+    // Dati personali del tab Lavoro: annunci/candidature, eventi, contatti,
+    // aziende, versioni CV e offerte vengono cancellati.
+    db.prepare('DELETE FROM job_offers').run();
+    db.prepare('DELETE FROM cv_versions').run();
+    db.prepare('DELETE FROM job_contacts').run();
+    db.prepare('DELETE FROM job_events').run();
+    db.prepare('DELETE FROM job_listings').run();
+    db.prepare('DELETE FROM job_companies').run();
+    // Restano solo preferenze/profili modificabili: profilo/voce Nuovi post,
+    // CV master e obiettivo settimanale. Non contengono storico candidature.
   })();
 
   res.status(204).end();
