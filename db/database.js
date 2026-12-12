@@ -134,4 +134,124 @@ if (needsMetricMigration) {
   })();
 }
 
+// --- Idee post: profilo, snapshot del feed, trend e bozze -----------------
+// Migrazioni idempotenti: CREATE TABLE IF NOT EXISTS + seed con INSERT OR IGNORE.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS idea_profile (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    display_name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    skills TEXT NOT NULL,
+    voice TEXT NOT NULL,
+    avoid TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS feed_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    checked_at TEXT NOT NULL,
+    summary TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT 'Controllo browser in sola lettura',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS feed_snapshot_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    snapshot_id INTEGER NOT NULL,
+    author TEXT NOT NULL DEFAULT '',
+    headline TEXT NOT NULL DEFAULT '',
+    theme TEXT NOT NULL DEFAULT '',
+    hook TEXT NOT NULL DEFAULT '',
+    style TEXT NOT NULL DEFAULT '',
+    excerpt TEXT NOT NULL,
+    url TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY (snapshot_id) REFERENCES feed_snapshots(id) ON DELETE CASCADE
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_feed_snapshot_posts_snapshot
+    ON feed_snapshot_posts (snapshot_id);
+
+  CREATE TABLE IF NOT EXISTS tech_trends (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    summary TEXT NOT NULL DEFAULT '',
+    source_name TEXT NOT NULL DEFAULT '',
+    source_url TEXT NOT NULL DEFAULT '',
+    observed_at TEXT NOT NULL DEFAULT (datetime('now')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (title, source_url)
+  );
+
+  CREATE TABLE IF NOT EXISTS post_drafts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tone TEXT NOT NULL CHECK (tone IN ('provocatoria', 'ironica', 'educativa')),
+    topic TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    rationale TEXT NOT NULL DEFAULT '',
+    risk TEXT NOT NULL DEFAULT '',
+    mood_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'bozza'
+      CHECK (status IN ('bozza', 'pubblicata', 'scartata')),
+    feedback TEXT CHECK (feedback IS NULL OR feedback IN ('liked', 'disliked')),
+    linked_post_id INTEGER,
+    generator TEXT NOT NULL DEFAULT 'locale',
+    hashtags_json TEXT NOT NULL DEFAULT '[]',
+    media_json TEXT NOT NULL DEFAULT '{}',
+    media_variant INTEGER NOT NULL DEFAULT 0,
+    generation_batch TEXT NOT NULL DEFAULT '',
+    is_current INTEGER NOT NULL DEFAULT 1 CHECK (is_current IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (linked_post_id) REFERENCES posts(id) ON DELETE SET NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_post_drafts_created ON post_drafts (created_at DESC, id DESC);
+`);
+
+db.prepare(`
+  INSERT OR IGNORE INTO idea_profile (id, display_name, role, skills, voice, avoid)
+  VALUES (1, ?, ?, ?, ?, ?)
+`).run(
+  'Fabio Di Fusco',
+  'Full-Stack Web Developer',
+  'PHP, JavaScript/Node.js, Python, SQL, agentic coding e testing assistiti da AI, percorso in cyber security',
+  'Originale e personale, concreto, con esempi reali da developer. A volte provocatorio, altre ironico, altre educativo e serio. Bozze da rifinire personalmente prima della pubblicazione.',
+  'Cliché copia-incolla, autocelebrazione vuota, hook basati sulla paura, lead magnet “commenta per la guida”, certificati senza risultato applicato, frasi fatte da LinkedIn.'
+);
+
+// Migrazione v2 Idee post: hashtag, media e set corrente delle bozze.
+// Idempotente per database già creati con la prima integrazione.
+const draftColumnNames = new Set(
+  db.pragma('table_info(post_drafts)').map((column) => column.name)
+);
+const draftMigrations = [
+  ['hashtags_json', "TEXT NOT NULL DEFAULT '[]'"],
+  ['media_json', "TEXT NOT NULL DEFAULT '{}'"],
+  ['media_variant', 'INTEGER NOT NULL DEFAULT 0'],
+  ['generation_batch', "TEXT NOT NULL DEFAULT ''"],
+  ['is_current', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_current IN (0, 1))']
+];
+let addedCurrentColumn = false;
+for (const [name, definition] of draftMigrations) {
+  if (!draftColumnNames.has(name)) {
+    db.exec(`ALTER TABLE post_drafts ADD COLUMN ${name} ${definition}`);
+    if (name === 'is_current') addedCurrentColumn = true;
+  }
+}
+db.exec('CREATE INDEX IF NOT EXISTS idx_post_drafts_current ON post_drafts (is_current, created_at DESC, id DESC)');
+if (addedCurrentColumn) {
+  // Al primo aggiornamento mostra solo le ultime 3 bozze non archiviate:
+  // le altre restano nel DB come storico, senza allungare l'interfaccia.
+  db.exec(`
+    UPDATE post_drafts SET is_current = 0
+    WHERE id NOT IN (
+      SELECT id FROM post_drafts
+      WHERE status != 'pubblicata' AND linked_post_id IS NULL
+      ORDER BY created_at DESC, id DESC LIMIT 3
+    )
+  `);
+}
+
 module.exports = db;

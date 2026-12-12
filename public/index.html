@@ -10,9 +10,9 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
-    <link rel="stylesheet" href="./styles.css?v=6">
+    <link rel="stylesheet" href="./styles.css?v=9">
     <script src="./vendor/chart.umd.js"></script>
-    <script src="./app.js?v=10" defer></script>
+    <script src="./app.js?v=13" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -28,6 +28,20 @@
       </header>
 
       <main>
+        <nav class="main-tabs" aria-label="Sezioni principali">
+          <div class="main-tabs-list" role="tablist" aria-label="Statistiche o nuovi post">
+            <button id="tab-statistiche" class="main-tab" type="button" role="tab"
+              aria-selected="true" aria-controls="panel-statistiche" data-main-tab="statistiche">
+              <span aria-hidden="true">▤</span> Statistiche
+            </button>
+            <button id="tab-nuovi-post" class="main-tab" type="button" role="tab"
+              aria-selected="false" aria-controls="panel-nuovi-post" data-main-tab="nuovi-post" tabindex="-1">
+              <span aria-hidden="true">✎</span> Nuovi post
+            </button>
+          </div>
+        </nav>
+
+        <div id="panel-statistiche" class="main-tab-panel" role="tabpanel" aria-labelledby="tab-statistiche" data-main-panel="statistiche">
         <section class="intro">
           <div>
             <p class="eyebrow">IL TUO SPAZIO DI ANALISI</p>
@@ -223,6 +237,122 @@
             </div>
           </div>
         </section>
+        </div>
+
+        <div id="panel-nuovi-post" class="main-tab-panel" role="tabpanel" aria-labelledby="tab-nuovi-post" data-main-panel="nuovi-post" hidden>
+        <section class="ideas-section" aria-label="Nuovi post">
+          <div class="account-section-heading">
+            <div>
+              <p class="eyebrow">DALLE IDEE AI RISULTATI</p>
+              <h2>Nuovi post</h2>
+            </div>
+            <span id="ideas-snapshot-pill" class="period-pill">Nessuno snapshot del feed</span>
+          </div>
+
+          <div class="ideas-grid">
+            <article class="panel ideas-quiz-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">QUIZ DELL’UMORE</p>
+                  <h3>Che post vuoi scrivere oggi?</h3>
+                </div>
+              </div>
+              <form id="ideas-quiz-form" class="ideas-form">
+                <label class="field">
+                  <span>Intenzione</span>
+                  <select name="intention" required>
+                    <option value="provocare">Provocare una discussione</option>
+                    <option value="insegnare">Insegnare qualcosa</option>
+                    <option value="far-ridere">Far ridere, con sostanza</option>
+                    <option value="raccontare">Raccontare un’esperienza</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Energia</span>
+                  <select name="energy" required>
+                    <option value="carico">Carico</option>
+                    <option value="riflessivo">Riflessivo</option>
+                    <option value="stanco-lucido">Stanco ma lucido</option>
+                    <option value="incazzato-col-codice">Incazzato col codice</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Quanto vuoi esporti?</span>
+                  <select name="exposure" required>
+                    <option value="prudente">Prudente</option>
+                    <option value="diretto" selected>Diretto</option>
+                    <option value="senza-filtri">Senza filtri</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Argomento vicino a te oggi</span>
+                  <select name="topic" required>
+                    <option value="ai-coding">Agentic coding e testing AI</option>
+                    <option value="php">PHP e codice legacy</option>
+                    <option value="javascript">JavaScript / Node.js</option>
+                    <option value="python">Python e automazione</option>
+                    <option value="sql">SQL e database</option>
+                    <option value="cyber-security">Cyber security</option>
+                    <option value="lavoro-developer">Lavoro da developer</option>
+                    <option value="generale">Sviluppo software in generale</option>
+                  </select>
+                </label>
+                <label class="field ideas-note-field">
+                  <span>Nota personale <small>(opzionale: un esempio reale rende il post tuo)</small></span>
+                  <input type="text" name="note" maxlength="500" placeholder="Es. ieri un test ha smascherato l’agente…">
+                </label>
+                <button id="ideas-generate-button" class="button button-green ideas-generate" type="submit">
+                  Genera 3 bozze
+                </button>
+                <p class="form-hint">Provocatoria, ironica ed educativa/seria. Ogni generazione sostituisce le 3 bozze visibili. Hashtag e immagine/GIF inclusi; provider AI opzionale via variabili d’ambiente.</p>
+              </form>
+            </article>
+
+            <div class="ideas-side">
+              <article class="panel ideas-context-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">CONTESTO</p>
+                    <h3>Feed e trend</h3>
+                  </div>
+                </div>
+                <div id="ideas-snapshot" class="ideas-context"></div>
+                <div class="ideas-trends-heading">
+                  <h4 class="ideas-subtitle">Trend tech</h4>
+                  <button id="ideas-refresh-trends" class="button button-light" type="button">Aggiorna trend</button>
+                </div>
+                <p class="form-hint">Fonti pubbliche senza chiave: Hacker News e DEV Community. Solo parole chiave generiche escono dal PC.</p>
+                <div id="ideas-trends" class="ideas-trends"></div>
+              </article>
+
+              <article class="panel ideas-profile-panel">
+                <details id="ideas-profile-details">
+                  <summary>Profilo e voce</summary>
+                  <form id="ideas-profile-form" class="ideas-form">
+                    <label class="field"><span>Nome</span><input type="text" name="display_name" maxlength="120" required></label>
+                    <label class="field"><span>Ruolo</span><input type="text" name="role" maxlength="160" required></label>
+                    <label class="field"><span>Competenze</span><textarea name="skills" rows="2" maxlength="1000" required></textarea></label>
+                    <label class="field"><span>Voce</span><textarea name="voice" rows="3" maxlength="1500" required></textarea></label>
+                    <label class="field"><span>Da evitare</span><textarea name="avoid" rows="3" maxlength="1500" required></textarea></label>
+                    <button class="button button-light" type="submit">Salva profilo</button>
+                  </form>
+                </details>
+              </article>
+            </div>
+          </div>
+
+          <div class="ideas-drafts-heading">
+            <h3>Bozze</h3>
+            <span id="ideas-drafts-count" class="count-pill">0 bozze</span>
+          </div>
+          <div id="ideas-drafts" class="ideas-drafts"></div>
+          <p id="ideas-drafts-empty" class="ideas-empty">
+            Nessuna bozza ancora: fai il quiz dell’umore e genera le prime tre.
+            Quando pubblichi, collega la bozza a un post tracciato nel tab Statistiche per chiudere il cerchio con le metriche.
+          </p>
+        </section>
+
+        </div>
       </main>
 
       <footer class="footer">

@@ -7,6 +7,7 @@ const state = {
   accountPeriod: 'week',
   analytics: null,
   demographics: [],
+  ideas: null,
   toastTimeout: null,
   installPrompt: null
 };
@@ -32,7 +33,71 @@ const importFileButton = document.querySelector('#import-xlsx-button');
 const importFileInput = document.querySelector('#linkedin-xlsx-file');
 const clearDataButton = document.querySelector('#clear-data-button');
 const installAppButton = document.querySelector('#install-app-button');
+const ideasSnapshotPill = document.querySelector('#ideas-snapshot-pill');
+const ideasSnapshot = document.querySelector('#ideas-snapshot');
+const ideasTrends = document.querySelector('#ideas-trends');
+const ideasQuizForm = document.querySelector('#ideas-quiz-form');
+const ideasProfileForm = document.querySelector('#ideas-profile-form');
+const ideasDrafts = document.querySelector('#ideas-drafts');
+const ideasDraftsEmpty = document.querySelector('#ideas-drafts-empty');
+const ideasDraftsCount = document.querySelector('#ideas-drafts-count');
+const ideasRefreshTrendsButton = document.querySelector('#ideas-refresh-trends');
+const mainTabButtons = [...document.querySelectorAll('[data-main-tab]')];
+const mainTabPanels = [...document.querySelectorAll('[data-main-panel]')];
 const isDesktopApp = Boolean(window.linkedinJournalDesktop);
+const MAIN_TAB_STORAGE_KEY = 'linkedin-journal-main-tab';
+
+function resizeStatisticsCharts() {
+  window.requestAnimationFrame(() => {
+    for (const chart of [state.chart, state.accountChart]) {
+      if (chart) {
+        chart.resize();
+        chart.update();
+      }
+    }
+  });
+}
+
+function activateMainTab(tabName, { focus = false, remember = true } = {}) {
+  const validTab = mainTabButtons.some((button) => button.dataset.mainTab === tabName)
+    ? tabName
+    : 'statistiche';
+  for (const button of mainTabButtons) {
+    const selected = button.dataset.mainTab === validTab;
+    button.setAttribute('aria-selected', String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    if (selected && focus) button.focus();
+  }
+  for (const panel of mainTabPanels) {
+    panel.hidden = panel.dataset.mainPanel !== validTab;
+  }
+  if (remember) {
+    try { window.localStorage.setItem(MAIN_TAB_STORAGE_KEY, validTab); } catch { /* storage non disponibile */ }
+  }
+  if (validTab === 'statistiche') resizeStatisticsCharts();
+  return validTab;
+}
+
+function initMainTabs() {
+  let savedTab = 'statistiche';
+  try { savedTab = window.localStorage.getItem(MAIN_TAB_STORAGE_KEY) || savedTab; } catch { /* default */ }
+  activateMainTab(savedTab, { remember: false });
+  for (const button of mainTabButtons) {
+    button.addEventListener('click', () => activateMainTab(button.dataset.mainTab));
+    button.addEventListener('keydown', (event) => {
+      const currentIndex = mainTabButtons.indexOf(button);
+      let nextIndex = null;
+      if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % mainTabButtons.length;
+      if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + mainTabButtons.length) % mainTabButtons.length;
+      if (event.key === 'Home') nextIndex = 0;
+      if (event.key === 'End') nextIndex = mainTabButtons.length - 1;
+      if (nextIndex !== null) {
+        event.preventDefault();
+        activateMainTab(mainTabButtons[nextIndex].dataset.mainTab, { focus: true });
+      }
+    });
+  }
+}
 
 function localDateValue() {
   const date = new Date();
@@ -485,19 +550,447 @@ function renderAccountAnalytics(analytics) {
   renderDemographics();
 }
 
+// --- Idee post -------------------------------------------------------------
+const IDEA_TONE_LABELS = {
+  provocatoria: 'Provocatoria',
+  ironica: 'Ironica',
+  educativa: 'Educativa / seria'
+};
+const IDEA_STATUS_LABELS = {
+  bozza: 'Bozza',
+  pubblicata: 'Pubblicata',
+  scartata: 'Scartata'
+};
+
+function formatDateTime(value) {
+  if (!value) {
+    return '—';
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+  return new Intl.DateTimeFormat('it-IT', {
+    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+  }).format(date);
+}
+
+function ideaText(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+function renderIdeasContext() {
+  const ideas = state.ideas;
+  ideasSnapshot.replaceChildren();
+  ideasTrends.replaceChildren();
+  if (!ideas) {
+    ideasSnapshotPill.textContent = 'Idee post non disponibili';
+    return;
+  }
+
+  const snapshot = ideas.latest_snapshot;
+  if (snapshot) {
+    ideasSnapshotPill.textContent = `Snapshot feed: ${formatDateTime(snapshot.checked_at)}`;
+    ideasSnapshot.append(
+      ideaText('p', 'ideas-snapshot-meta',
+        `${snapshot.posts.length} post visti · ${snapshot.source} · controllo del ${formatDateTime(snapshot.checked_at)} (snapshot datato, non tempo reale)`)
+    );
+    if (snapshot.summary) {
+      ideasSnapshot.append(ideaText('p', 'ideas-snapshot-summary', snapshot.summary));
+    }
+    const themes = [...new Set(snapshot.posts.map((post) => post.theme).filter(Boolean))];
+    if (themes.length) {
+      const list = document.createElement('ul');
+      list.className = 'ideas-chip-list';
+      for (const theme of themes.slice(0, 8)) {
+        list.append(ideaText('li', 'ideas-chip', theme));
+      }
+      ideasSnapshot.append(list);
+    }
+  } else {
+    ideasSnapshotPill.textContent = 'Nessuno snapshot del feed';
+    ideasSnapshot.append(ideaText('p', 'ideas-empty-inline',
+      'Nessuno snapshot del feed ancora importato. Muse può caricarlo via API dopo un controllo del tuo feed in sola lettura; non serve incollare post a mano.'));
+  }
+
+  if (ideas.trends.length) {
+    for (const trend of ideas.trends.slice(0, 6)) {
+      const item = document.createElement('article');
+      item.className = 'ideas-trend';
+      const title = ideaText('strong', '', trend.title);
+      item.append(title);
+      if (trend.summary) {
+        item.append(ideaText('p', '', trend.summary));
+      }
+      const meta = [trend.source_name, formatDateTime(trend.observed_at)].filter(Boolean).join(' · ');
+      if (meta) {
+        item.append(ideaText('span', 'ideas-trend-meta', meta));
+      }
+      if (trend.source_url) {
+        const link = document.createElement('a');
+        link.href = trend.source_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Fonte ↗';
+        item.append(link);
+      }
+      ideasTrends.append(item);
+    }
+  } else {
+    ideasTrends.append(ideaText('p', 'ideas-empty-inline',
+      'Nessun trend salvato: la sezione resta onestamente vuota finché trend reali non vengono importati via API con fonte e data.'));
+  }
+
+  const signals = ideas.signals || {};
+  if (signals.tracked_count > 0) {
+    ideasSnapshot.append(ideaText('p', 'ideas-signals',
+      `Segnali dai tuoi post tracciati: ${signals.tracked_count} con metriche` +
+      (signals.best_topic ? ` · argomento migliore: ${signals.best_topic}` : '') +
+      (signals.best_format ? ` · formato migliore: ${signals.best_format}` : '') + '.'));
+  }
+}
+
+function fillIdeasProfile() {
+  const profile = state.ideas && state.ideas.profile;
+  if (!profile) return;
+  for (const field of ['display_name', 'role', 'skills', 'voice', 'avoid']) {
+    if (ideasProfileForm.elements[field]) {
+      ideasProfileForm.elements[field].value = profile[field] || '';
+    }
+  }
+}
+
+function createDraftCard(draft) {
+  const card = document.createElement('article');
+  card.className = `ideas-draft ideas-draft-${draft.tone}`;
+  card.dataset.draftId = String(draft.id);
+
+  const header = document.createElement('div');
+  header.className = 'ideas-draft-header';
+  header.append(
+    ideaText('span', 'ideas-tone-badge', IDEA_TONE_LABELS[draft.tone] || draft.tone),
+    ideaText('span', 'ideas-draft-meta',
+      `${IDEA_STATUS_LABELS[draft.status] || draft.status} · ${draft.generator === 'ai' ? 'provider AI' : 'generatore locale'} · ${formatDateTime(draft.created_at)}`)
+  );
+  card.append(header);
+
+  const titleInput = document.createElement('input');
+  titleInput.className = 'ideas-draft-title';
+  titleInput.value = draft.title;
+  titleInput.maxLength = 300;
+  titleInput.setAttribute('aria-label', 'Titolo / hook della bozza');
+  card.append(titleInput);
+
+  const bodyInput = document.createElement('textarea');
+  bodyInput.className = 'ideas-draft-body';
+  bodyInput.value = draft.body;
+  bodyInput.rows = 12;
+  bodyInput.maxLength = 8000;
+  bodyInput.setAttribute('aria-label', 'Testo della bozza');
+  card.append(bodyInput);
+
+  const hashtagsLabel = ideaText('label', 'ideas-field-label', 'Hashtag (3-5)');
+  const hashtagsInput = document.createElement('input');
+  hashtagsInput.className = 'ideas-draft-hashtags';
+  hashtagsInput.value = (draft.hashtags || []).join(' ');
+  hashtagsInput.maxLength = 240;
+  hashtagsInput.setAttribute('aria-label', 'Hashtag della bozza, da 3 a 5');
+  hashtagsLabel.append(hashtagsInput);
+  card.append(hashtagsLabel);
+
+  const media = draft.media || {};
+  if (media.url) {
+    const figure = document.createElement('figure');
+    figure.className = 'ideas-draft-media';
+    const image = document.createElement('img');
+    image.src = media.preview_url || media.url;
+    image.alt = media.alt_text || '';
+    image.loading = 'lazy';
+    image.addEventListener('error', () => {
+      // Se l'host remoto non risponde, mostra una card locale invece
+      // di un'anteprima rotta. Il link alla fonte resta disponibile.
+      const title = draft.title.replace(/[<>&"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627"><rect width="1200" height="627" fill="#225d43"/><text x="70" y="300" font-family="Arial" font-size="52" font-weight="700" fill="#fff">${title.slice(0, 42)}</text><text x="70" y="540" font-family="Arial" font-size="30" fill="#dff0e4">LinkedIn Journal</text></svg>`;
+      image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }, { once: true });
+    figure.append(image);
+    const caption = document.createElement('figcaption');
+    const mediaKind = media.type === 'gif' ? 'GIF' : media.type === 'card' ? 'Card locale' : 'Immagine';
+    caption.append(ideaText('span', '', `${mediaKind} · ${media.source_name || 'Fonte media'}`));
+    if (media.license) {
+      caption.append(ideaText('span', '', `Licenza: ${media.license}`));
+    }
+    if (media.attribution) {
+      caption.append(ideaText('span', 'ideas-media-attribution', media.attribution));
+    }
+    const mediaLinks = document.createElement('span');
+    mediaLinks.className = 'ideas-media-links';
+    const downloadLink = document.createElement('a');
+    downloadLink.href = media.url;
+    downloadLink.target = '_blank';
+    downloadLink.rel = 'noopener noreferrer';
+    downloadLink.download = media.type === 'card' ? 'linkedin-post-card.svg' : '';
+    downloadLink.textContent = media.type === 'card' ? 'Scarica card' : 'Apri / scarica media';
+    mediaLinks.append(downloadLink);
+    if (media.source_url) {
+      const sourceLink = document.createElement('a');
+      sourceLink.href = media.source_url;
+      sourceLink.target = '_blank';
+      sourceLink.rel = 'noopener noreferrer';
+      sourceLink.textContent = 'Fonte e licenza ↗';
+      mediaLinks.append(sourceLink);
+    }
+    if (media.license_url && media.license_url !== media.source_url) {
+      const licenseLink = document.createElement('a');
+      licenseLink.href = media.license_url;
+      licenseLink.target = '_blank';
+      licenseLink.rel = 'noopener noreferrer';
+      licenseLink.textContent = 'Licenza ↗';
+      mediaLinks.append(licenseLink);
+    }
+    caption.append(mediaLinks);
+    figure.append(caption);
+    card.append(figure);
+
+    const altLabel = ideaText('label', 'ideas-field-label', 'Testo alternativo immagine');
+    const altInput = document.createElement('input');
+    altInput.className = 'ideas-draft-media-alt';
+    altInput.value = media.alt_text || '';
+    altInput.maxLength = 500;
+    altInput.setAttribute('aria-label', 'Testo alternativo per immagine o GIF');
+    altLabel.append(altInput);
+    card.append(altLabel);
+  }
+
+  if (draft.rationale) {
+    const rationale = document.createElement('details');
+    rationale.className = 'ideas-draft-why';
+    rationale.append(ideaText('summary', '', 'Perché questa bozza'));
+    rationale.append(ideaText('p', '', draft.rationale));
+    if (draft.risk) {
+      rationale.append(ideaText('p', 'ideas-draft-risk', `Attenzione: ${draft.risk}`));
+    }
+    card.append(rationale);
+  }
+
+  const controls = document.createElement('div');
+  controls.className = 'ideas-draft-controls';
+
+  const statusSelect = document.createElement('select');
+  statusSelect.className = 'ideas-draft-status';
+  statusSelect.setAttribute('aria-label', 'Stato della bozza');
+  for (const [value, label] of Object.entries(IDEA_STATUS_LABELS)) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    option.selected = draft.status === value;
+    statusSelect.append(option);
+  }
+  controls.append(statusSelect);
+
+  const linkedSelect = document.createElement('select');
+  linkedSelect.className = 'ideas-draft-linked';
+  linkedSelect.setAttribute('aria-label', 'Collega a un post tracciato');
+  const noLink = document.createElement('option');
+  noLink.value = '';
+  noLink.textContent = 'Nessun post collegato';
+  linkedSelect.append(noLink);
+  for (const post of (state.ideas.tracked_posts || [])) {
+    const option = document.createElement('option');
+    option.value = String(post.id);
+    option.textContent = `${formatDate(post.published_at)} · ${post.title_or_excerpt.slice(0, 60)}`;
+    option.selected = draft.linked_post_id === post.id;
+    linkedSelect.append(option);
+  }
+  controls.append(linkedSelect);
+  card.append(controls);
+
+  const actions = document.createElement('div');
+  actions.className = 'ideas-draft-actions';
+  const buttons = [
+    ['save', 'Salva modifiche', 'button button-green'],
+    ['copy', 'Copia testo + hashtag', 'button button-light'],
+    ['change-media', 'Cambia immagine/GIF', 'button button-light'],
+    ['liked', draft.feedback === 'liked' ? '✓ Mi piace' : 'Mi piace', 'button button-light'],
+    ['disliked', draft.feedback === 'disliked' ? '✓ Non mi piace' : 'Non mi piace', 'button button-light'],
+    ['delete', 'Elimina', 'button button-danger']
+  ];
+  for (const [action, label, className] of buttons) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.dataset.draftAction = action;
+    button.textContent = label;
+    actions.append(button);
+  }
+  card.append(actions);
+  return card;
+}
+
+function renderIdeasDrafts() {
+  const drafts = state.ideas ? state.ideas.drafts : [];
+  ideasDrafts.replaceChildren(...drafts.map(createDraftCard));
+  ideasDraftsEmpty.hidden = drafts.length > 0;
+  const archived = state.ideas ? state.ideas.archived_drafts_count || 0 : 0;
+  ideasDraftsCount.textContent = `${drafts.length} ${drafts.length === 1 ? 'bozza corrente' : 'bozze correnti'}` +
+    (archived ? ` · ${archived} in archivio` : '');
+}
+
+function renderIdeas() {
+  renderIdeasContext();
+  fillIdeasProfile();
+  renderIdeasDrafts();
+}
+
+async function reloadIdeas() {
+  state.ideas = await requestJson('/api/ideas');
+  renderIdeas();
+}
+
+ideasQuizForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = document.querySelector('#ideas-generate-button');
+  const mood = Object.fromEntries(new FormData(ideasQuizForm).entries());
+  button.disabled = true;
+  try {
+    const result = await requestJson('/api/ideas/generate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ mood })
+    });
+    await reloadIdeas();
+    const replaced = result.replaced
+      ? ` Sostituite le precedenti (${result.replaced.deleted_previous} eliminate, ${result.replaced.archived_previous} archiviate).`
+      : '';
+    showToast(result.warning || `Tre bozze generate con hashtag e media.${replaced}`);
+    ideasDrafts.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (error) {
+    showToast(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+ideasRefreshTrendsButton.addEventListener('click', async () => {
+  ideasRefreshTrendsButton.disabled = true;
+  ideasRefreshTrendsButton.textContent = 'Aggiornamento…';
+  try {
+    const result = await requestJson('/api/ideas/trends/refresh', { method: 'POST' });
+    await reloadIdeas();
+    showToast(result.warning ||
+      `Trend aggiornati da Hacker News e DEV Community: ${result.imported} salvati.`);
+  } catch (error) {
+    showToast(error.message, true);
+  } finally {
+    ideasRefreshTrendsButton.disabled = false;
+    ideasRefreshTrendsButton.textContent = 'Aggiorna trend';
+  }
+});
+
+ideasProfileForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const payload = Object.fromEntries(new FormData(ideasProfileForm).entries());
+  try {
+    await requestJson('/api/ideas/profile', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    await reloadIdeas();
+    showToast('Profilo e voce salvati.');
+  } catch (error) {
+    showToast(error.message, true);
+  }
+});
+
+ideasDrafts.addEventListener('click', async (event) => {
+  const button = event.target instanceof Element
+    ? event.target.closest('button[data-draft-action]')
+    : null;
+  if (!button) return;
+  const card = button.closest('.ideas-draft');
+  const draftId = card.dataset.draftId;
+  const draft = state.ideas.drafts.find((item) => String(item.id) === draftId);
+  const title = card.querySelector('.ideas-draft-title').value;
+  const body = card.querySelector('.ideas-draft-body').value;
+  const status = card.querySelector('.ideas-draft-status').value;
+  const linkedValue = card.querySelector('.ideas-draft-linked').value;
+  const linkedPostId = linkedValue === '' ? null : Number(linkedValue);
+  const hashtags = card.querySelector('.ideas-draft-hashtags').value
+    .split(/[\s,;]+/).filter(Boolean);
+  const mediaAltInput = card.querySelector('.ideas-draft-media-alt');
+  const mediaAltText = mediaAltInput ? mediaAltInput.value : undefined;
+  const action = button.dataset.draftAction;
+
+  if (action === 'copy') {
+    const text = `${title}\n\n${body}\n\n${hashtags.join(' ')}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Bozza copiata: incollala su LinkedIn e rifiniscila a modo tuo.');
+    } catch {
+      const textarea = card.querySelector('.ideas-draft-body');
+      textarea.focus();
+      textarea.select();
+      showToast('Copia automatica non riuscita: testo selezionato, usa Ctrl+C.', true);
+    }
+    return;
+  }
+
+  if (action === 'delete' && !window.confirm('Eliminare definitivamente questa bozza?')) {
+    return;
+  }
+
+  button.disabled = true;
+  try {
+    if (action === 'delete') {
+      await requestJson(`/api/ideas/drafts/${draftId}`, { method: 'DELETE' });
+      showToast('Bozza eliminata.');
+    } else if (action === 'change-media') {
+      await requestJson(`/api/ideas/drafts/${draftId}/media/refresh`, { method: 'POST' });
+      showToast('Media aggiornato senza rigenerare il testo.');
+    } else {
+      const feedback = action === 'liked' || action === 'disliked'
+        ? (draft.feedback === action ? null : action)
+        : draft.feedback;
+      await requestJson(`/api/ideas/drafts/${draftId}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          title, body, status, feedback, linked_post_id: linkedPostId,
+          hashtags, media_alt_text: mediaAltText
+        })
+      });
+      showToast(action === 'save' ? 'Bozza salvata.' : 'Feedback registrato: le prossime bozze ne terranno conto.');
+    }
+    await reloadIdeas();
+  } catch (error) {
+    showToast(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function loadDashboard() {
   const selectedChartPost = chartPostSelect.value;
-  const [summary, posts, analytics] = await Promise.all([
+  const [summary, posts, analytics, ideas] = await Promise.all([
     requestJson('/api/posts/dashboard'),
     requestJson('/api/posts'),
-    requestJson('/api/analytics')
+    requestJson('/api/analytics'),
+    requestJson('/api/ideas')
   ]);
   state.posts = posts;
+  state.ideas = ideas;
   renderSummary(summary);
   renderPosts();
+  renderIdeas();
   renderAccountAnalytics(analytics);
   fillChartPostSelect(selectedChartPost);
   await loadChart();
+  const statsPanel = document.querySelector('#panel-statistiche');
+  if (statsPanel && !statsPanel.hidden) resizeStatisticsCharts();
 }
 
 async function loadChart() {
@@ -748,7 +1241,7 @@ importFileButton.addEventListener('click', () => importFileInput.click());
 
 clearDataButton.addEventListener('click', async () => {
   const confirmed = window.confirm(
-    'Eliminare tutti i post, le metriche e i dati analitici? Questa azione non può essere annullata.'
+    'Eliminare tutti i post, le metriche, i dati analitici, gli snapshot del feed, i trend e le bozze? Il profilo/voce resta. Questa azione non può essere annullata.'
   );
   if (!confirmed) {
     return;
@@ -865,6 +1358,8 @@ if (!isDesktopApp && 'serviceWorker' in window.navigator && window.isSecureConte
     console.error('Registrazione del service worker non riuscita:', error);
   });
 }
+
+initMainTabs();
 
 loadDashboard().catch((error) => {
   console.error(error);
