@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 — 2026-12-12
+
+### Correzioni
+
+- Il launcher Windows `Avvia LinkedIn Journal.bat` controlla anche le nuove dipendenze introdotte con il tab Lavoro, inclusa PDFKit, ed esegue `npm ci` quando mancano.
+- In caso di errore il launcher mostra le ultime righe del log del server, invece del solo messaggio generico.
+
 ## 1.2.0 — 2026-12-12
 
 ### Novità

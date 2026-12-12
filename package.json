@@ -1,6 +1,6 @@
 {
   "name": "post-linkedin",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Dashboard locale per post LinkedIn, idee contenuti e ricerca lavoro",
   "main": "electron-main.js",
   "scripts": {
