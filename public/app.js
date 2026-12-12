@@ -137,9 +137,14 @@ function dateDaysBefore(value, days) {
 }
 
 async function requestJson(url, options) {
-  const response = isDesktopApp
-    ? await window.linkedinJournalDesktop.requestJson(url, options)
-    : await fetch(url, options);
+  let response;
+  try {
+    response = isDesktopApp
+      ? await window.linkedinJournalDesktop.requestJson(url, options)
+      : await fetch(url, options);
+  } catch {
+    throw new Error('Server locale non raggiungibile. Controlla che LinkedIn Journal sia avviato (npm start oppure Avvia LinkedIn Journal.bat), poi ricarica la pagina e riprova.');
+  }
   let body;
   try {
     body = await response.json();

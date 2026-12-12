@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 — 2026-12-12
+
+### Correzioni
+
+- Se il server locale è fermo o la pagina PWA è stata riaperta dalla cache, gli errori generici del browser come `Failed to fetch` vengono sostituiti da un messaggio chiaro che invita ad avviare LinkedIn Journal e ricaricare la pagina.
+
 ## 1.2.2 — 2026-12-12
 
 ### Interfaccia

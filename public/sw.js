@@ -1,10 +1,10 @@
-const CACHE_NAME = 'linkedin-journal-shell-v15';
+const CACHE_NAME = 'linkedin-journal-shell-v16';
 const APP_SHELL_URL = new URL('/', self.location.origin).href;
 const APP_SHELL = [
   '/',
   '/styles.css?v=11',
   '/modals.js?v=1',
-  '/app.js?v=15',
+  '/app.js?v=16',
   '/jobs.js?v=2',
   '/manifest.webmanifest',
   '/vendor/chart.umd.js',
